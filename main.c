@@ -93,6 +93,14 @@
   (2026/10/25)
   (7, 4): symbol n redefinition previous at (6, 4).
   (4, 5): symbol foo redefinition previous at (1, 5).
+  -----------
+  o 1st: parsing & type-infer over variable-declarations.
+  decl_var_attrib() called at var_decl: in ath_parse.y
+  -> int_var_attrib()/string_var_attrib():creating VAR_ATTRIB_PTR for variable-declaration
+  -> では、一体いつ、Symbol-tableに登録しているのか.
+  o 2nd: type-infer over expressions, in statements.
+  o 3rd: type-infer over RETURN statements.
+  o 4th: Refactoring to arrange them up all.
  */
 #include <stdio.h>
 #include <string.h>

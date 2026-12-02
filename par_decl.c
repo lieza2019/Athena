@@ -26,6 +26,7 @@ static void poly_var_attrib ( VAR_ATTRIB_PTR pvar_attr, char *pvar_name, EXPR_CO
     ath_abort( pos, ABORT_CANNOT_REG_SYNBOL );
 }
 
+#if 0 // *****
 static void int_var_attrib ( VAR_ATTRIB_PTR pvar_attr, char *pvar_name, EXPR_CONS_PTR pn_init, SRC_POS_C pos ) {
   const char *pident = NULL;
   assert( pvar_attr );
@@ -72,7 +73,51 @@ static void int_var_attrib ( VAR_ATTRIB_PTR pvar_attr, char *pvar_name, EXPR_CON
   } else
     ath_abort( pos, ABORT_CANNOT_REG_SYNBOL );
 }
+#else
+static void int_var_attrib ( VAR_ATTRIB_PTR pvar_attr, char *pvar_name, EXPR_CONS_PTR pn_init, SRC_POS_C pos ) {
+  const char *pident = NULL;
+  assert( pvar_attr );
+  assert( pvar_name );
+  
+  pident = find_literal( pvar_name, pos );
+  if( pident ) {
+    TYPE_CONS_PTR pty_int = NULL;
+    pvar_attr->pos = pos;
+    pvar_attr->ident = pident;
+    pty_int = alloc_type_cons( pos );
+    if( pty_int ) {
+      pty_int->pos = pos;
+      pty_int->type.ty = TY_INT;
+      pvar_attr->ptype = pty_int;
+      if( !pn_init ) {
+	TYPE_CONS_PTR pty_ini = NULL;
+	pty_ini = alloc_type_cons( pos );
+	if( pty_ini ) {
+	  pty_ini->pos = pos;
+	  pty_ini->type.ty = TY_INT;
+	} else
+	  goto failed_memalloc;
+	pn_init = alloc_expr_cons( pos );
+	if( pn_init ) {
+	  pn_init->pos = pos;
+	  pn_init->mnemonic = MNC_CONST;
+	  pn_init->kids.body.literal.integer.n = 0;
+	  pn_init->ptype = pty_ini;
+	} else
+	  goto failed_memalloc;
+      }
+      assert( pn_init );
+      assert( pn_init->ptype );
+      pvar_attr->opts.var_decl.pinitializer = pn_init;
+    } else
+    failed_memalloc:
+      ath_abort( pos, ABORT_MEMLACK );
+  } else
+    ath_abort( pos, ABORT_CANNOT_REG_SYNBOL );
+}
+#endif
 
+#if 0 // *****
 static void string_var_attrib ( VAR_ATTRIB_PTR pvar_attr, char *pvar_name, EXPR_CONS_PTR ps_init, SRC_POS_C pos ) {
   const char *pident = NULL;
   assert( pvar_attr );
@@ -125,6 +170,55 @@ static void string_var_attrib ( VAR_ATTRIB_PTR pvar_attr, char *pvar_name, EXPR_
   } else
     ath_abort( pos, ABORT_CANNOT_REG_SYNBOL );
 }
+#else
+static void string_var_attrib ( VAR_ATTRIB_PTR pvar_attr, char *pvar_name, EXPR_CONS_PTR ps_init, SRC_POS_C pos ) {
+  const char *pident = NULL;
+  assert( pvar_attr );
+  assert( pvar_name );
+  
+  pident = find_literal( pvar_name, pos );
+  if( pident ) {
+    TYPE_CONS_PTR pty_str = NULL;
+    pvar_attr->pos = pos;
+    pvar_attr->ident = pident;
+    pty_str = alloc_type_cons( pos );
+    if( pty_str ) {
+      pty_str->pos = pos;
+      pty_str->type.ty = TY_STRING;
+      pvar_attr->ptype = pty_str;
+      if( !ps_init ) {
+	TYPE_CONS_PTR pty_ini = NULL;
+	char *e = NULL;
+	e = new_memarea( 1 );
+	if( e )
+	  *e = 0;
+	else
+	  goto failed_memalloc;
+	pty_ini = alloc_type_cons( pos );
+	if( pty_ini ) {
+	  pty_ini->pos = pos;
+	  pty_ini->type.ty = TY_STRING;
+	} else
+	  goto failed_memalloc;
+	ps_init = alloc_expr_cons( pos );
+	if( ps_init ) {
+	  ps_init->pos = pos;
+	  ps_init->mnemonic = MNC_CONST;
+	  ps_init->kids.body.literal.string.s = e;
+	  ps_init->ptype = pty_ini;
+	} else
+	  goto failed_memalloc;
+      }
+      assert( ps_init );
+      assert( ps_init->ptype );
+      pvar_attr->opts.var_decl.pinitializer = ps_init;
+    } else
+    failed_memalloc:
+      ath_abort( pos, ABORT_MEMLACK );
+  } else
+    ath_abort( pos, ABORT_CANNOT_REG_SYNBOL );
+}
+#endif
 
 static void list_var_attrib ( VAR_ATTRIB_PTR pvar_attr, char *pvar_name, TYPE_CONS_PTR pty_list,
 			      EXPR_CONS_PTR pinit, SRC_POS_C pos ) {
