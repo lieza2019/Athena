@@ -385,11 +385,7 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
       assert( pexp_inf->kids.pleft );
       pe_infl = ty_infer( ptychk_res, &psubst_l, &penv_infl, pexp_inf->kids.pleft, pos );
       if( pe_infl ) {
-#if 0 // *****
 	TYPE_CONS_PTR pty_proc = (pexpr->kids.body.refaddr.pproc)->ptype;
-#else
-	TYPE_CONS_PTR pty_proc = (pexpr->kids.body.refaddr.attr.pproc)->ptype;
-#endif
 	assert( pe_infl->ptype );
 	assert( psubst_l );
 	assert( penv_infl );
@@ -501,8 +497,8 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
       assert( pexp_inf->kids.body.refaddr.var.ptype );
       pexp_inf->ptype = pexp_inf->kids.body.refaddr.var.ptype;
 #else
-      assert( (pexp_inf->kids.body.refaddr.attr.pvar)->ptype );
-      pexp_inf->ptype = (pexp_inf->kids.body.refaddr.attr.pvar)->ptype;
+      assert( (pexp_inf->kids.body.refaddr.pvar)->ptype );
+      pexp_inf->ptype = (pexp_inf->kids.body.refaddr.pvar)->ptype;
 #endif
       penv_inf = dup_env( *ppenv, pos );
       assert( penv_inf );
@@ -536,11 +532,11 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
       pexp_inf->pos = pos;
       pexp_inf->mnemonic = MNC_RVALUE;
       pexp_inf->kids = pexpr->kids;
-#if 0 // *****
       {
 	TYENV_ELEM_PTR pe = NULL;
-	const char *ident = pexpr->kids.body.refaddr.var.ident;
+	const char *ident = (pexpr->kids.body.refaddr.pvar)->ident;
 	assert( ident );
+#if 0 // *****
 	pe = env_lkup( *ppenv, ident );
 	while( pe ) {
 	  assert( strcmp( pe->decl.var.v.ident, ident ) == 0 );
@@ -552,8 +548,25 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
 	  if( penv_last->uplink )
 	    pe = env_lkup( penv_last->uplink, ident );
 	}
-      }
 #endif
+	TYPE_ENV_PTR penv = NULL;
+	penv = *ppenv;
+	while( penv ) {
+	  pe = env_lkup( penv, ident );
+	  if( pe ) {
+	    assert( strcmp( pe->decl.var.v.ident, ident ) == 0 );
+	    assert( pe->decl.var.v.ptype );
+	    assert( penv );
+	    if( penv != *ppenv ) {
+	      if( (pe->decl.var.v.ptype)->type.tyvars.gencond ) {
+		inst_gtvs( pe->decl.var.v.ptype, pos );
+		;
+	      }
+	    }
+	  }
+	  penv = penv->uplink;
+	}
+      }
     } else
       goto memlack;
 #endif
@@ -933,11 +946,7 @@ TYPE_CONS_PTR tyinf_decl_proc ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR
 	  pe_ret->pos = pos;
 	  pe_ret->mnemonic = MNC_RET;
 	  pe_ret->kids.pleft = pst_last->u.pexpr;
-#if 0 // *****
 	  pe_ret->kids.body.refaddr.pproc = pproc_attr;
-#else
-	  pe_ret->kids.body.refaddr.attr.pproc = pproc_attr;
-#endif
 	  pretexp_inf = ty_infer( ptychk_res, ppsubst, &pst_last->penv, pe_ret, pos );
 	  if( pretexp_inf ) {
 	    assert( EXAM_RET_EXPR( pretexp_inf ) );
@@ -976,7 +985,7 @@ TYPE_CONS_PTR tyinf_decl_var ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR 
 #if 0 // *****
     pe_lval->kids.body.refaddr.var = *pvar_attr;
 #else
-    pe_lval->kids.body.refaddr.attr.pvar = pvar_attr;
+    pe_lval->kids.body.refaddr.pvar = pvar_attr;
 #endif
     if( pvar_attr->opts.var_decl.pinitializer ) {
       EXPR_CONS_PTR pe_asgn = NULL;

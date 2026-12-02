@@ -43,29 +43,14 @@ typedef struct expr_cons {
 	struct expr_cons *cdr;
 	struct expr_cons *plast;
       } list;
-#if 0 // *****
       union {
-#if 1 // *****
+#if 0 // *****
 	VAR_ATTRIB var; // with MNC_LVALUE
 #else	
 	VAR_ATTRIB_PTR pvar; // comming from t of environment's mapping s.t. v -> t.
 #endif
 	PROC_ATTRIB_PTR pproc;
-	struct sym_entity *psym;
       } refaddr;
-#else
-      struct {
-	union {
-#if 0 // *****
-	  VAR_ATTRIB var; // with MNC_LVALUE
-#else	
-	  VAR_ATTRIB_PTR pvar; // comming from t of environment's mapping s.t. v -> t.
-#endif
-	  PROC_ATTRIB_PTR pproc;
-	} attr;
-	struct sym_entity *psym;
-      } refaddr;
-#endif
     } body;
   } kids;
   TYPE_CONS_PTR ptype;
@@ -83,7 +68,7 @@ typedef struct expr_cons const *EXPR_CONS_PTR_C;
 #else
 #define EXAM_RET_EXPR( e )						\
   ( (((e)->mnemonic == MNC_RET) && (((e)->kids.pleft) && !((e)->kids.pright))) \
-    && ((e)->kids.body.refaddr.attr.pproc) )
+    && ((e)->kids.body.refaddr.pproc) )
 #endif
 #define EXAM_ASGN_EXPR( e )						\
   (((e)->mnemonic == MNC_ASGN) && (((e)->kids.pleft) && ((e)->kids.pright)))
@@ -97,10 +82,10 @@ typedef struct expr_cons const *EXPR_CONS_PTR_C;
 #else
 #define EXAM_LVALUE_EXPR( e )						\
   ( (((e)->mnemonic == MNC_LVALUE) && ((!((e)->kids.pleft)) && (!((e)->kids.pright)))) \
-    && (e)->kids.body.refaddr.attr.pvar )
+    && (e)->kids.body.refaddr.pvar )
 #define EXAM_RVALUE_EXPR( e )						\
   ( (((e)->mnemonic == MNC_RVALUE) && ((!((e)->kids.pleft)) && (!((e)->kids.pright)))) \
-    && (e)->kids.body.refaddr.attr.pvar )
+    && (e)->kids.body.refaddr.pvar )
 #endif
 #define EXAM_NEG_EXPR( e )						\
   ( ((e)->mnemonic == MNC_NEG) && (((e)->kids.pleft) && !((e)->kids.pright)) )

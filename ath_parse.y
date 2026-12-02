@@ -561,6 +561,7 @@ unary_expr : TK_MINUS expression {
 
 primary_expr : TK_IDENT {
   SRC_POS_C pos = { @1.first_line, @1.first_column };
+  assert( $1 );
 #if 0 // *****
   $$ = rval_primary_expr( $1, pos );
 #else
@@ -587,7 +588,7 @@ primary_expr : TK_IDENT {
 	    VAR_ATTRIB_PTR pvar = pdecl->u.variable.pvar;
 	    assert( pvar->ident );
 	    assert( strcmp( pvar->ident, pdecl->ident ) == 0 );
-	    pe_pri->kids.body.refaddr.psym = psym;
+	    pe_pri->kids.body.refaddr.pvar = pvar;
 	  }
 	  break;
 	case END_OF_DECL_KIND:
