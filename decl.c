@@ -128,11 +128,18 @@ DECLARATION_PTR decl_var ( DECLARATION_PTR *ppdecl, VAR_ATTRIB_PTR pvar_attr, SR
       ps = reg_symbol( psym );
       assert( ps );
       assert( strcmp( ps->ident, pvar_attr->ident ) == 0 );
+#if 0 // *****
       if( ps == psym ) {
 	assert( ps->entity.kind == SYM_DECL );
 	assert( ps->entity.u.decl.kind == DECL_VAR );
 	assert( CMP_SRCPOS( ps->entity.u.decl.pos, pvar_attr->pos ) );
       }
+#else
+      assert( (ps == psym) ? ((ps->entity.kind == SYM_DECL) &&
+			      (ps->entity.u.decl.kind == DECL_VAR) &&
+			      CMP_SRCPOS(ps->entity.u.decl.pos, pvar_attr->pos))
+	      : TRUE );
+#endif
       *ppdecl = &ps->entity.u.decl;
     }
     pd_reg = &psym->entity.u.decl;

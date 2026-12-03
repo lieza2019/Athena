@@ -6,6 +6,20 @@
 TYPE_ENV_PTR penv_last = NULL;
 STATEMENTS statements = { NULL, NULL };
 
+static struct {
+  struct {
+    PROC_ATTRIB_PTR pavail;
+    PROC_ATTRIB_PTR palive;
+  } proc;
+} stmtattr_alloc_manage;
+STATEMENT_PTR alloc_stmt_attr ( SRC_POS_C pos ) {
+  STATEMENT_PTR pattr = NULL;
+  pattr = (STATEMENT_PTR)alloc_node( (ALLOC_NODE_LINKS_PTR *)&stmtattr_alloc_manage.proc.pavail,
+				     (ALLOC_NODE_LINKS_PTR *)&stmtattr_alloc_manage.proc.palive,
+				     sizeof(STATEMENT), NUM_PROCATTR_VAR_PAR_ALLOC, pos );
+  return pattr;
+}
+
 #if 0 // *****
 BOOL stmt_expr ( STATEMENT_PTR *ppstmt, EXPR_CONS_PTR pexpr, SRC_POS_C pos ) {
   BOOL r = FALSE;
@@ -29,6 +43,7 @@ BOOL stmt_expr ( STATEMENT_PTR *ppstmt, EXPR_CONS_PTR pexpr, SRC_POS_C pos ) {
 }
 #endif
 
+#if 0 // *****
 #if 0 // *****
 BOOL stmt_decl_var ( STATEMENT_PTR *ppstmt, VAR_ATTRIB_PTR pvar_attr, SRC_POS_C pos ) {
   BOOL redef = FALSE;
@@ -77,17 +92,4 @@ BOOL stmt_decl_var ( STATEMENT_PTR *ppstmt, VAR_ATTRIB_PTR pvar_attr, SRC_POS_C 
   return redef;
 }
 #endif
-
-static struct {
-  struct {
-    PROC_ATTRIB_PTR pavail;
-    PROC_ATTRIB_PTR palive;
-  } proc;
-} stmtattr_alloc_manage;
-STATEMENT_PTR alloc_stmt_attr ( SRC_POS_C pos ) {
-  STATEMENT_PTR pattr = NULL;
-  pattr = (STATEMENT_PTR)alloc_node( (ALLOC_NODE_LINKS_PTR *)&stmtattr_alloc_manage.proc.pavail,
-				     (ALLOC_NODE_LINKS_PTR *)&stmtattr_alloc_manage.proc.palive,
-				     sizeof(STATEMENT), NUM_PROCATTR_VAR_PAR_ALLOC, pos );
-  return pattr;
-}
+#endif

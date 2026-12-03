@@ -98,7 +98,7 @@
   decl_var_attrib() called at var_decl: in ath_parse.y
   -> int_var_attrib()/string_var_attrib():creating VAR_ATTRIB_PTR for variable-declaration
   -> vardecl2_stmt called at statement: in ath_parse.y
-  -> stmt_decl_var() -> decl_var(), and then reg_symbol() is called here. では、一体いつ、Symbol-tableに登録しているのか.
+  -> decl_var(), and then reg_symbol() is called there, for では、一体いつ、Symbol-tableに登録しているのか.
   o 2nd: type-infer over expressions, in statements.
   o 3rd: type-infer over RETURN statements.
   o 4th: Refactoring to arrange them up all.
