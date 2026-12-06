@@ -509,17 +509,24 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
     break;
   case MNC_RVALUE:
     assert( EXAM_RVALUE_EXPR( pexpr ) );
-#if 0 // *****
+#if 1 // *****
     pexp_inf = alloc_expr_cons( pos );
     if( pexp_inf ) {
       TYPE_ENV_PTR penv_inf = NULL;
       pexp_inf->pos = pos;
       pexp_inf->mnemonic = MNC_RVALUE;
       pexp_inf->kids = pexpr->kids;
+#if 0 // *****
       assert( pexp_inf->kids.body.refaddr.var.ptype );
       if( (pexp_inf->kids.body.refaddr.var.ptype)->type.tyvars.gencond )
 	inst_gtvs( pexp_inf->kids.body.refaddr.var.ptype, pos );
       pexp_inf->ptype = pexp_inf->kids.body.refaddr.var.ptype;
+#else
+      assert( (pexp_inf->kids.body.refaddr.pvar)->ptype );
+      if( ((pexp_inf->kids.body.refaddr.pvar)->ptype)->type.tyvars.gencond )
+	inst_gtvs( (pexp_inf->kids.body.refaddr.pvar)->ptype, pos );
+      pexp_inf->ptype = (pexp_inf->kids.body.refaddr.pvar)->ptype;
+#endif
       penv_inf = dup_env( *ppenv, pos );
       assert( penv_inf );
       *ppenv = penv_inf;
@@ -533,6 +540,7 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
       pexp_inf->mnemonic = MNC_RVALUE;
       pexp_inf->kids = pexpr->kids;
       {
+	TYPE_ENV_PTR penv = NULL;
 	TYENV_ELEM_PTR pe = NULL;
 	const char *ident = (pexpr->kids.body.refaddr.pvar)->ident;
 	assert( ident );
@@ -548,24 +556,22 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
 	  if( penv_last->uplink )
 	    pe = env_lkup( penv_last->uplink, ident );
 	}
-#endif
-	TYPE_ENV_PTR penv = NULL;
+#endif	
 	penv = *ppenv;
 	while( penv ) {
+	  assert( ppenv );
 	  pe = env_lkup( penv, ident );
 	  if( pe ) {
 	    assert( strcmp( pe->decl.var.v.ident, ident ) == 0 );
 	    assert( pe->decl.var.v.ptype );
-	    assert( penv );
-	    if( penv != *ppenv ) {
-	      if( (pe->decl.var.v.ptype)->type.tyvars.gencond ) {
-		inst_gtvs( pe->decl.var.v.ptype, pos );
-		;
-	      }
+	    if( (pe->decl.var.v.ptype)->type.tyvars.gencond ) {
+	      inst_gtvs( pe->decl.var.v.ptype, pos );
+	      ;
 	    }
 	  }
 	  penv = penv->uplink;
 	}
+	
       }
     } else
       goto memlack;

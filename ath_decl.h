@@ -52,6 +52,9 @@ typedef struct type_env {
   TYENV_ELEM_PTR pmappings;
   struct type_env *uplink;
   struct type_env *dnlink;
+#if 1 // *****
+  struct statement *pstmt;
+#endif
 } TYPE_ENV, *TYPE_ENV_PTR;
 
 #define NUM_DECLATTR_PAR_ALLOC 256

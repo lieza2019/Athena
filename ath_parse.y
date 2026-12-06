@@ -354,8 +354,8 @@ statement : var_decl TK_SMCL {
 
 var_decl : TK_IDENT TK_KEYWORD_AS obj_type {
   SRC_POS_C pos = { @1.first_line, @1.first_column };
-  assert( $3 );
   VAR_ATTRIB_PTR pattr = NULL;
+  assert( $3 );
   pattr = alloc_var_attr( pos );
   if( pattr ) {
     pattr->opts.var_decl.with_init = FALSE;
@@ -366,8 +366,9 @@ var_decl : TK_IDENT TK_KEYWORD_AS obj_type {
  }
 | TK_IDENT TK_KEYWORD_AS obj_type TK_ASGN expression {
   SRC_POS_C pos = { @1.first_line, @1.first_column };
-  assert( $3 );
   VAR_ATTRIB_PTR pattr = NULL;
+  assert( $3 );
+  assert( $5 );
   pattr = alloc_var_attr( pos );
   if( pattr ) {
     pattr->opts.var_decl.with_init = TRUE;

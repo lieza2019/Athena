@@ -65,6 +65,9 @@ TYPE_CONS_PTR tychk_decl_var ( STATEMENT_PTR pstmt, SRC_POS_C pos ) {
     } else
       assert( ! statements.phead );
     pstmt->penv = pe_vardecl;
+#if 1 // *****
+    pe_vardecl->pstmt = pstmt;
+#endif
     assert( (pstmt->u.pdecl->u.variable.pvar)->ident );
     assert( (pstmt->u.pdecl->u.variable.pvar)->ptype );
     ty_curve( (pstmt->u.pdecl->u.variable.pvar)->ptype, pos );
