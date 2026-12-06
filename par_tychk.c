@@ -72,7 +72,7 @@ TYPE_CONS_PTR tychk_decl_var ( STATEMENT_PTR pstmt, SRC_POS_C pos ) {
     assert( pstmt->penv );
     assert( env_lkup( pstmt->penv, (pstmt->u.pdecl->u.variable.pvar)->ident ) );
     r = tyinf_decl_var( &tychk_res, &psubst, &pstmt->penv, (pstmt->u.pdecl)->u.variable.pvar, pos );
-    assert( pstmt );
+    assert( psubst );
     assert( pstmt->penv );
     if( r ) {
       if( tychk_res.reason != TYCON_WELLTYPED ) {
