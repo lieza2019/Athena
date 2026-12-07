@@ -509,7 +509,7 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
     break;
   case MNC_RVALUE:
     assert( EXAM_RVALUE_EXPR( pexpr ) );
-#if 1 // *****
+#if 0 // *****
     pexp_inf = alloc_expr_cons( pos );
     if( pexp_inf ) {
       TYPE_ENV_PTR penv_inf = NULL;
@@ -536,11 +536,13 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
 #else
     pexp_inf = alloc_expr_cons( pos );
     if( pexp_inf ) {
+      TYPE_ENV_PTR penv_inf = NULL;
       pexp_inf->pos = pos;
       pexp_inf->mnemonic = MNC_RVALUE;
       pexp_inf->kids = pexpr->kids;
+      penv_inf = dup_env( *ppenv, pos );
+      assert( penv_inf );
       {
-	TYPE_ENV_PTR penv = NULL;
 	TYENV_ELEM_PTR pe = NULL;
 	const char *ident = (pexpr->kids.body.refaddr.pvar)->ident;
 	assert( ident );
@@ -556,22 +558,19 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
 	  if( penv_last->uplink )
 	    pe = env_lkup( penv_last->uplink, ident );
 	}
-#endif	
-	penv = *ppenv;
-	while( penv ) {
-	  assert( ppenv );
-	  pe = env_lkup( penv, ident );
-	  if( pe ) {
-	    assert( strcmp( pe->decl.var.v.ident, ident ) == 0 );
-	    assert( pe->decl.var.v.ptype );
-	    if( (pe->decl.var.v.ptype)->type.tyvars.gencond ) {
-	      inst_gtvs( pe->decl.var.v.ptype, pos );
-	      ;
-	    }
-	  }
-	  penv = penv->uplink;
-	}
-	
+#endif
+	pe = env_lkup( penv_inf, ident );
+	if( pe ) {
+	  assert( strcmp( pe->decl.var.v.ident, ident ) == 0 );
+	  assert( pe->decl.var.plnk_symtbl );
+	  assert( pe->decl.var.v.ptype );
+	  pexp_inf->ptype = pe->decl.var.v.ptype;
+	  if( (pe->decl.var.v.ptype)->type.tyvars.gencond )
+	    pexp_inf->ptype = inst_gtvs( pe->decl.var.v.ptype, pos );
+	} else
+	  ;
+	*ppenv = penv_inf;
+	ptychk_res->reason = TYCON_WELLTYPED;
       }
     } else
       goto memlack;

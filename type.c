@@ -656,6 +656,9 @@ TYPE_ENV_PTR dup_env ( TYPE_ENV_PTR penv_org, SRC_POS_C pos ) {
     }
     if( penv_up )
       env_link( penv_up, penv );
+#if 1 // *****
+    penv->pstmt = penv_org->pstmt;
+#endif
   } else
   failed_memalloc:
     ath_abort( pos, ABORT_MEMLACK );
