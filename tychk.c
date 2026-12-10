@@ -546,19 +546,6 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
 	TYENV_ELEM_PTR pe = NULL;
 	const char *ident = (pexpr->kids.body.refaddr.pvar)->ident;
 	assert( ident );
-#if 0 // *****
-	pe = env_lkup( *ppenv, ident );
-	while( pe ) {
-	  assert( strcmp( pe->decl.var.v.ident, ident ) == 0 );
-	  assert( pe->decl.var.plnk_symtbl );
-	  if( pe->decl.var.plnk_symtbl == &pexpr->kids.body.refaddr.var ) {
-	    ;
-	  }
-	  pe = NULL;
-	  if( penv_last->uplink )
-	    pe = env_lkup( penv_last->uplink, ident );
-	}
-#endif
 	pe = env_lkup( penv_inf, ident );
 	if( pe ) {
 	  assert( strcmp( pe->decl.var.v.ident, ident ) == 0 );
