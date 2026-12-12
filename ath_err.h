@@ -7,11 +7,11 @@ typedef enum complle_error_fatality {
   END_OF_COMPILE_ERROR_FATALITY
 } COMPILE_ERROR_FATALITY;
 #else
-extern char *ath_abort_str[];
+extern const char *ath_err_str[];
 extern void err_print ( SRC_POS_C pos, COMPILE_ERROR_FATALITY err_lv, ... );
 #define err_print(pos, err_lv, ...) {					\
     printf( "(%d, %d): ", SRCPOS_ROW( (pos) ), SRCPOS_COL( (pos) ) );	\
-    printf( "[%s] ", ath_abort_str[(err_lv)] );				\
+    printf( "[%s] ", ath_err_str[(err_lv)] );				\
     printf( __VA_ARGS__ );						\
   }
 #endif

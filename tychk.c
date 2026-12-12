@@ -37,7 +37,7 @@ char *print_tycon_mismatch_reason ( char *sbuf, TYCHK_RESULT_DESC_PTR ptychk_res
 }
 #else
 char *print_tycon_mismatch_reason ( char *sbuf, TYCHK_RESULT_DESC_PTR ptychk_res ) {
-  const char *errmsg_brief = "type constraint mismatched ";
+  const char *errmsg_brief = "type constraint mismatched";
   assert( sbuf );
   assert( ptychk_res );
   
@@ -45,7 +45,7 @@ char *print_tycon_mismatch_reason ( char *sbuf, TYCHK_RESULT_DESC_PTR ptychk_res
 #if 0 // *****
   sprintf( sbuf, "%s", "type constraint mismatched " );
 #else
-  sprintf( sbuf, "%s ", errmsg_brief );
+  sprintf( sbuf, "%s", errmsg_brief );
 #endif
   switch( ptychk_res->reason ) {
   case TYCON_WELLTYPED:
@@ -56,7 +56,7 @@ char *print_tycon_mismatch_reason ( char *sbuf, TYCHK_RESULT_DESC_PTR ptychk_res
     strcat( sbuf, "on assignment from incompatible type." );
 #else
     {
-      const char *errmsg_more = "on assignment from incompatible type.";
+      const char *errmsg_more = " on assignment from incompatible type.";
       assert( (strnlen(sbuf, ERRMSG_BUF_SIZE) + strlen(errmsg_more)) < ERRMSG_BUF_SIZE );
       strcat( sbuf, errmsg_more );
     }
@@ -67,7 +67,7 @@ char *print_tycon_mismatch_reason ( char *sbuf, TYCHK_RESULT_DESC_PTR ptychk_res
     strcat( sbuf, "with type of unary expression operand." );
 #else
     {
-      const char *errmsg_more = "with type of unary expression operand.";
+      const char *errmsg_more = " with type of unary expression operand.";
       assert( (strnlen(sbuf, ERRMSG_BUF_SIZE) + strlen(errmsg_more)) < ERRMSG_BUF_SIZE );
       strcat( sbuf, errmsg_more );
     }
@@ -78,7 +78,7 @@ char *print_tycon_mismatch_reason ( char *sbuf, TYCHK_RESULT_DESC_PTR ptychk_res
     strcat( sbuf, "with invalid operand in unary expression." );
 #else
     {
-      const char *errmsg_more = "with invalid operand in unary expression.";
+      const char *errmsg_more = " with invalid operand in unary expression.";
       assert( (strnlen(sbuf, ERRMSG_BUF_SIZE) + strlen(errmsg_more)) < ERRMSG_BUF_SIZE );
       strcat( sbuf, errmsg_more );
     }
@@ -89,11 +89,18 @@ char *print_tycon_mismatch_reason ( char *sbuf, TYCHK_RESULT_DESC_PTR ptychk_res
     strcat( sbuf, "with type of binary expression operands." );
 #else
     {
-      const char *errmsg_more = "with type of binary expression operands.";
+      const char *errmsg_more = " with type of binary expression operands.";
       assert( (strnlen(sbuf, ERRMSG_BUF_SIZE) + strlen(errmsg_more)) < ERRMSG_BUF_SIZE );
       strcat( sbuf, errmsg_more );
     }
 #endif
+    break;
+  case TYCON_ILLTYENV_NOTFOUND:
+    {
+      const char *errmsg_more = " for unknown variable, not found in type environment.";
+      assert( (strnlen(sbuf, ERRMSG_BUF_SIZE) + strlen(errmsg_more)) < ERRMSG_BUF_SIZE );
+      strcat( sbuf, errmsg_more );
+    }
     break;
   case END_OF_TYCON_MISMATCH_REASON:
     /* fall thru. */
@@ -503,6 +510,7 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
       assert( (pexp_inf->kids.body.refaddr.pvar)->ptype );
       pexp_inf->ptype = (pexp_inf->kids.body.refaddr.pvar)->ptype;
 #endif
+      ptychk_res->reason = TYCON_WELLTYPED;
 #else
       {
 	TYENV_ELEM_PTR pe = NULL;
@@ -514,12 +522,14 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
 	  assert( pe->decl.var.plnk_symtbl );
 	  assert( pe->decl.var.v.ptype );
 	  pexp_inf->ptype = pe->decl.var.v.ptype;
-	} else
-	  ;
+	  ptychk_res->reason = TYCON_WELLTYPED;
+	} else {
+	  err_print( pos, COMP_ERROR_INTERNAL, "environment has no type for %s.\n", ident );
+	  ptychk_res->reason = TYCON_ILLTYENV_NOTFOUND;
+	}
       }
 #endif
       *ppenv = penv_inf;
-      ptychk_res->reason = TYCON_WELLTYPED;
     } else
       goto memlack;
     break;
@@ -570,11 +580,13 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
 	  pexp_inf->ptype = pe->decl.var.v.ptype;
 	  if( (pe->decl.var.v.ptype)->type.tyvars.gencond )
 	    pexp_inf->ptype = inst_gtvs( pe->decl.var.v.ptype, pos );
-	} else
-	  ;
-	*ppenv = penv_inf;
-	ptychk_res->reason = TYCON_WELLTYPED;
+	  ptychk_res->reason = TYCON_WELLTYPED;
+	} else {
+	  err_print( pos, COMP_ERROR_INTERNAL, "environment has no type for %s.\n", ident );
+	  ptychk_res->reason = TYCON_ILLTYENV_NOTFOUND;
+	}
       }
+      *ppenv = penv_inf;
     } else
       goto memlack;
 #endif

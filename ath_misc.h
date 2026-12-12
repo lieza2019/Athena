@@ -15,7 +15,7 @@ typedef enum complle_error_fatality {
 #endif
 
 typedef enum ath_abort {
-  ABORT_MEMLACK = 1,  
+  ABORT_MEMLACK = 1,
   ABORT_CANNOT_CREAT_SCOPE,
   ABORT_CANNOT_REG_SYNBOL,
   INTERNALERR_TYPE_CONS,

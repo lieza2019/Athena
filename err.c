@@ -15,7 +15,7 @@ static char *ath_abort_str[] = {
   "END_OF_COMPILE_ERROR_FATALITY"
 };
 #else
-char *ath_abort_str[] = {
+const char *ath_err_str[] = {
   "UNASSIGNED",
   "COMP_ERROR_WARN1",
   "COMP_ERROR_WARN2",
@@ -24,10 +24,17 @@ char *ath_abort_str[] = {
   "END_OF_COMPILE_ERROR_FATALITY"
 };
 #endif
-
 ERRMSG_BUF_CHRTYPE ERRMSG_BUF_NAME[ERRMSG_BUF_SIZE + 1];
 
 #if 1 // *****
+static const char *ath_abort_str[] = {
+  "UNASSIGNED",
+  "ABORT_MEMLACK",
+  "ABORT_CANNOT_CREAT_SCOPE",
+  "ABORT_CANNOT_REG_SYNBOL",
+  "INTERNALERR_TYPE_CONS",
+  "END_OF_ATH_ABORT",
+};
 void ath_abort ( SRC_POS_C pos, const ATH_ABORT reason ) {
   const char *pmsg = ath_abort_str[reason];
   assert( (pos.row > 0) && (pos.col > 0) );
