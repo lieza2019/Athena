@@ -525,6 +525,7 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
 	  ptychk_res->reason = TYCON_WELLTYPED;
 	} else {
 	  err_print( pos, COMP_ERROR_INTERNAL, "environment has no type for %s.\n", ident );
+	  /* and regist it on current type-environment. */
 	  ptychk_res->reason = TYCON_ILLTYENV_NOTFOUND;
 	}
       }
@@ -583,6 +584,7 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
 	  ptychk_res->reason = TYCON_WELLTYPED;
 	} else {
 	  err_print( pos, COMP_ERROR_INTERNAL, "environment has no type for %s.\n", ident );
+	  /* and regist it on current type-environment. */
 	  ptychk_res->reason = TYCON_ILLTYENV_NOTFOUND;
 	}
       }
@@ -621,8 +623,12 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
 	    pty_infl_su = ty_subst( psubst_u, pe_infl->ptype, pos );
 	    assert( pty_infl_su );
 	    assert( pty_infl_su->type.ty == TY_INT );
+#if 0 // *****
 	    pe_infl->ptype = pty_infl_su; // !!!!!
 	    pexp_inf->ptype = pe_infl->ptype;
+#else
+	    pexp_inf->ptype = pty_infl_su;
+#endif
 	    *ppsubst = comp_subst( psubst_u, psubst_l, pos );
 	    penv_unif = dup_env( penv_infl, pos );
 	    assert( penv_unif );
