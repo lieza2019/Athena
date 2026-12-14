@@ -526,6 +526,7 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
 	} else {
 	  err_print( pos, COMP_ERROR_INTERNAL, "environment has no type for %s.\n", ident );
 	  /* and regist it on current type-environment. */
+	  //env_add( penv_inf, pstmt->u.pdecl, pos );
 	  ptychk_res->reason = TYCON_ILLTYENV_NOTFOUND;
 	}
       }
