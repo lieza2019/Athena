@@ -183,8 +183,8 @@ static TYPE_CONS_PTR env_enum_tvs ( TYPE_CONS_PTR *ppacc, TYPE_ENV_PTR penv, SRC
   
   pe = penv->pmappings;
   while( pe ) {
-    if( pe->decl.var.v.ptype )
-      ty_enum_tvs( ppacc, pe->decl.var.v.ptype, pos );
+    if( pe->u.var.v.ptype )
+      ty_enum_tvs( ppacc, pe->u.var.v.ptype, pos );
     pe = pe->pnext;
   }
   if( penv->uplink )
@@ -497,6 +497,7 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
     pexp_inf = alloc_expr_cons( pos );
     if( pexp_inf ) {
       TYPE_ENV_PTR penv_inf = NULL;
+      TYENV_ELEM_PTR pe = NULL;
       pexp_inf->pos = pos;
       pexp_inf->mnemonic = MNC_LVALUE;
       pexp_inf->kids = pexpr->kids;
@@ -512,25 +513,24 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
 #endif
       ptychk_res->reason = TYCON_WELLTYPED;
 #else
-      {
-	TYENV_ELEM_PTR pe = NULL;
-	const char *ident = (pexpr->kids.body.refaddr.pvar)->ident;
-	assert( ident );
-	pe = env_lkup( penv_inf, ident );
-	if( pe ) {
-	  assert( strcmp( pe->decl.var.v.ident, ident ) == 0 );
-	  assert( pe->decl.var.plnk_symtbl );
-	  assert( pe->decl.var.v.ptype );
-	  pexp_inf->ptype = pe->decl.var.v.ptype;
-	  ptychk_res->reason = TYCON_WELLTYPED;
-	} else {
-	  err_print( pos, COMP_ERROR_INTERNAL, "environment has no type for %s.\n", ident );
-	  /* and regist it on current type-environment. */
-	  //env_add( penv_inf, pstmt->u.pdecl, pos );
-	  ptychk_res->reason = TYCON_ILLTYENV_NOTFOUND;
-	}
+      pe = env_lkup( penv_inf, (pexpr->kids.body.refaddr.pvar)->ident );
+      if( pe ) {
+	assert( strcmp( pe->u.var.v.ident, (pexpr->kids.body.refaddr.pvar)->ident ) == 0 );
+	assert( pe->u.var.plnk_symtbl );
+	assert( pe->u.var.v.ptype );
+	ptychk_res->reason = TYCON_WELLTYPED;
+      } else {
+	err_print( pos, COMP_ERROR_INTERNAL, "environment has no type for %s.\n",
+		   (pexpr->kids.body.refaddr.pvar)->ident );
+	ty_curve( (pexpr->kids.body.refaddr.pvar)->ptype, pos );
+	env_add( penv_inf, pexpr->kids.body.refaddr.pvar, pos );
+	assert( penv_inf );
+	pe = env_lkup( penv_inf, (pexpr->kids.body.refaddr.pvar)->ident );
+	assert( pe );
+	ptychk_res->reason = TYCON_ILLTYENV_NOTFOUND;
       }
 #endif
+      pexp_inf->ptype = pe->u.var.v.ptype;
       *ppenv = penv_inf;
     } else
       goto memlack;
@@ -565,29 +565,32 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
     pexp_inf = alloc_expr_cons( pos );
     if( pexp_inf ) {
       TYPE_ENV_PTR penv_inf = NULL;
+      TYENV_ELEM_PTR pe = NULL;
       pexp_inf->pos = pos;
       pexp_inf->mnemonic = MNC_RVALUE;
       pexp_inf->kids = pexpr->kids;
       penv_inf = dup_env( *ppenv, pos );
       assert( penv_inf );
-      {
-	TYENV_ELEM_PTR pe = NULL;
-	const char *ident = (pexpr->kids.body.refaddr.pvar)->ident;
-	assert( ident );
-	pe = env_lkup( penv_inf, ident );
-	if( pe ) {
-	  assert( strcmp( pe->decl.var.v.ident, ident ) == 0 );
-	  assert( pe->decl.var.plnk_symtbl );
-	  assert( pe->decl.var.v.ptype );
-	  pexp_inf->ptype = pe->decl.var.v.ptype;
-	  if( (pe->decl.var.v.ptype)->type.tyvars.gencond )
-	    pexp_inf->ptype = inst_gtvs( pe->decl.var.v.ptype, pos );
-	  ptychk_res->reason = TYCON_WELLTYPED;
-	} else {
-	  err_print( pos, COMP_ERROR_INTERNAL, "environment has no type for %s.\n", ident );
-	  /* and regist it on current type-environment. */
-	  ptychk_res->reason = TYCON_ILLTYENV_NOTFOUND;
-	}
+      pe = env_lkup( penv_inf, (pexpr->kids.body.refaddr.pvar)->ident );
+      if( pe ) {
+	assert( strcmp( pe->u.var.v.ident, (pexpr->kids.body.refaddr.pvar)->ident ) == 0 );
+	assert( pe->u.var.plnk_symtbl );
+	assert( pe->u.var.v.ptype );
+	pexp_inf->ptype = pe->u.var.v.ptype;
+	if( (pe->u.var.v.ptype)->type.tyvars.gencond )
+	  pexp_inf->ptype = inst_gtvs( pe->u.var.v.ptype, pos );
+	ptychk_res->reason = TYCON_WELLTYPED;
+      } else {
+	err_print( pos, COMP_ERROR_INTERNAL, "environment has no type for %s.\n",
+		   (pexpr->kids.body.refaddr.pvar)->ident );
+	/* and regist it on current type-environment. */
+	ty_curve( (pexpr->kids.body.refaddr.pvar)->ptype, pos );
+	env_add( penv_inf, pexpr->kids.body.refaddr.pvar, pos );
+	assert( penv_inf );
+	pe = env_lkup( penv_inf, (pexpr->kids.body.refaddr.pvar)->ident );
+	assert( pe );
+	pexp_inf->ptype = pe->u.var.v.ptype;
+	ptychk_res->reason = TYCON_ILLTYENV_NOTFOUND;
       }
       *ppenv = penv_inf;
     } else

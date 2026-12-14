@@ -82,10 +82,12 @@ typedef struct expr_cons const *EXPR_CONS_PTR_C;
 #else
 #define EXAM_LVALUE_EXPR( e )						\
   ( (((e)->mnemonic == MNC_LVALUE) && ((!((e)->kids.pleft)) && (!((e)->kids.pright)))) \
-    && (e)->kids.body.refaddr.pvar )
+    && ( (e)->kids.body.refaddr.pvar &&					\
+	 (((e)->kids.body.refaddr.pvar)->ident && ((e)->kids.body.refaddr.pvar)->ptype) ) )
 #define EXAM_RVALUE_EXPR( e )						\
   ( (((e)->mnemonic == MNC_RVALUE) && ((!((e)->kids.pleft)) && (!((e)->kids.pright)))) \
-    && (e)->kids.body.refaddr.pvar )
+    && ( (e)->kids.body.refaddr.pvar &&					\
+	 (((e)->kids.body.refaddr.pvar)->ident && ((e)->kids.body.refaddr.pvar)->ptype) ) )
 #endif
 #define EXAM_NEG_EXPR( e )						\
   ( ((e)->mnemonic == MNC_NEG) && (((e)->kids.pleft) && !((e)->kids.pright)) )

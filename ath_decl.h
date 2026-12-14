@@ -43,7 +43,7 @@ typedef struct type_env_elem {
       VAR_ATTRIB v;
       VAR_ATTRIB_PTR plnk_symtbl;
     } var;
-  } decl;
+  } u;
   struct type_env_elem *pnext;
 } TYENV_ELEM, *TYENV_ELEM_PTR;
 #define NUM_TYENVS_PER_ALLOC 256

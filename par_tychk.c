@@ -9,10 +9,10 @@ static void reveal_env ( TYPE_ENV_PTR penv_stmt ) {
   while( penv ) {
     TYENV_ELEM_PTR pelem = penv->pmappings;
     while( pelem ) {
-      assert( pelem->decl.var.v.ident );
-      assert( pelem->decl.var.v.ptype );
-      assert( pelem->decl.var.plnk_symtbl );
-      (pelem->decl.var.plnk_symtbl)->ptype = pelem->decl.var.v.ptype;
+      assert( pelem->u.var.v.ident );
+      assert( pelem->u.var.v.ptype );
+      assert( pelem->u.var.plnk_symtbl );
+      (pelem->u.var.plnk_symtbl)->ptype = pelem->u.var.v.ptype;
       pelem = pelem->pnext;
     }
     penv = penv->uplink;
@@ -71,7 +71,11 @@ TYPE_CONS_PTR tychk_decl_var ( STATEMENT_PTR pstmt, SRC_POS_C pos ) {
     assert( (pstmt->u.pdecl->u.variable.pvar)->ident );
     assert( (pstmt->u.pdecl->u.variable.pvar)->ptype );
     ty_curve( (pstmt->u.pdecl->u.variable.pvar)->ptype, pos );
+#if 0 // *****
     env_add( pstmt->penv, pstmt->u.pdecl, pos );
+#else
+    env_add( pstmt->penv, (pstmt->u.pdecl)->u.variable.pvar, pos );
+#endif
     assert( pstmt->penv );
     assert( env_lkup( pstmt->penv, (pstmt->u.pdecl->u.variable.pvar)->ident ) );
     r = tyinf_decl_var( &tychk_res, &psubst, &pstmt->penv, (pstmt->u.pdecl)->u.variable.pvar, pos );
@@ -91,7 +95,7 @@ TYPE_CONS_PTR tychk_decl_var ( STATEMENT_PTR pstmt, SRC_POS_C pos ) {
 	while( pev ) {
 	  TYENV_ELEM_PTR pe = pev->pmappings;
 	  while( pe ) {
-	    if( strcmp( pe->decl.var.v.ident, var_id ) == 0 ) {
+	    if( strcmp( pe->u.var.v.ident, var_id ) == 0 ) {
 	      found = TRUE;
 	      break;
 	    }

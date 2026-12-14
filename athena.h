@@ -61,7 +61,11 @@ extern TYPE_ENV_PTR alloc_type_env ( SRC_POS_C pos );
 extern void free_type_env ( TYPE_ENV_PTR penv );
 extern TYPE_ENV_PTR env_link ( TYPE_ENV_PTR penv_pred, TYPE_ENV_PTR penv );
 extern TYPE_ENV_PTR env_rid ( TYPE_ENV_PTR penv, const char *ident );
+#if 0 // *****
 extern TYPE_ENV_PTR env_add ( TYPE_ENV_PTR penv, DECLARATION_PTR pdecl, SRC_POS_C pos );
+#else
+extern TYPE_ENV_PTR env_add ( TYPE_ENV_PTR penv, VAR_ATTRIB_PTR pvar, SRC_POS_C pos );
+#endif
 extern TYENV_ELEM_PTR env_lkup ( TYPE_ENV_PTR penv, const char *ident );
 extern TYPE_ENV_PTR dup_env ( TYPE_ENV_PTR penv_org, SRC_POS_C pos );
 extern TYPE_ENV_PTR env_subst ( TYPE_ENV_PTR penv, TYPE_SUBST_PTR psubst, SRC_POS_C pos );

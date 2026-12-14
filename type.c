@@ -487,7 +487,7 @@ TYENV_ELEM_PTR alloc_tyenv_elem ( SRC_POS_C pos ) {
 				     (ALLOC_NODE_LINKS_PTR *)&type_env_manage.mapping.palive,
 				     sizeof(TYENV_ELEM), NUM_TYELEMS_PER_ALLOC, pos );
   if( penv ) {
-    bzero( &penv->decl, (sizeof(TYENV_ELEM) - sizeof(ALLOC_NODE_LINKS)) );
+    bzero( &penv->u, (sizeof(TYENV_ELEM) - sizeof(ALLOC_NODE_LINKS)) );
   }
   return penv;
 }
@@ -541,9 +541,9 @@ TYPE_ENV_PTR env_rid ( TYPE_ENV_PTR penv, const char *ident ) {
   
   ppe = &penv->pmappings;
   while( *ppe ) {
-    assert( (*ppe)->decl.var.v.ident );
-    assert( (*ppe)->decl.var.v.ptype );
-    if( strcmp( (*ppe)->decl.var.v.ident, ident ) == 0 ) {
+    assert( (*ppe)->u.var.v.ident );
+    assert( (*ppe)->u.var.v.ptype );
+    if( strcmp( (*ppe)->u.var.v.ident, ident ) == 0 ) {
       found = TRUE;
       *ppe = (*ppe)->pnext;
       break;
@@ -560,6 +560,7 @@ TYPE_ENV_PTR env_rid ( TYPE_ENV_PTR penv, const char *ident ) {
   return penv;
 }
 
+#if 0 // *****
 TYPE_ENV_PTR env_add ( TYPE_ENV_PTR penv, DECLARATION_PTR pdecl, SRC_POS_C pos ) {
   TYENV_ELEM_PTR pe = NULL;
   assert( penv );
@@ -568,17 +569,37 @@ TYPE_ENV_PTR env_add ( TYPE_ENV_PTR penv, DECLARATION_PTR pdecl, SRC_POS_C pos )
   
   pe = alloc_tyenv_elem( pos );
   if( pe ) {
-    pe->decl.var.v.ident = pdecl->ident;
+    pe->u.var.v.ident = pdecl->ident;
     assert( pdecl->u.variable.pvar );
     assert( (pdecl->u.variable.pvar)->ptype );
-    pe->decl.var.v.ptype = (pdecl->u.variable.pvar)->ptype;
-    pe->decl.var.plnk_symtbl = pdecl->u.variable.pvar;
+    pe->u.var.v.ptype = (pdecl->u.variable.pvar)->ptype;
+    pe->u.var.plnk_symtbl = pdecl->u.variable.pvar;
     pe->pnext = penv->pmappings;
     penv->pmappings = pe;
   } else
     ath_abort( pos, ABORT_MEMLACK );
   return penv;
 }
+#else
+TYPE_ENV_PTR env_add ( TYPE_ENV_PTR penv, VAR_ATTRIB_PTR pvar, SRC_POS_C pos ) {
+  TYENV_ELEM_PTR pe = NULL;
+  assert( penv );
+  assert( pvar );
+  assert( pvar->ident );
+  assert( pvar->ptype );
+  
+  pe = alloc_tyenv_elem( pos );
+  if( pe ) {
+    pe->u.var.v.ident = pvar->ident;
+    pe->u.var.v.ptype = pvar->ptype;
+    pe->u.var.plnk_symtbl = pvar;
+    pe->pnext = penv->pmappings;
+    penv->pmappings = pe;
+  } else
+    ath_abort( pos, ABORT_MEMLACK );
+  return penv;
+}
+#endif
 
 static TYENV_ELEM_PTR env_search ( TYPE_ENV_PTR penv, const char *ident, BOOL dir ) {
   BOOL found = FALSE;
@@ -588,9 +609,9 @@ static TYENV_ELEM_PTR env_search ( TYPE_ENV_PTR penv, const char *ident, BOOL di
   
   pe = penv->pmappings;
   while( pe ) {
-    assert( pe->decl.var.v.ident );
-    assert( pe->decl.var.v.ptype );
-    if( strcmp( pe->decl.var.v.ident, ident ) == 0 ) {
+    assert( pe->u.var.v.ident );
+    assert( pe->u.var.v.ptype );
+    if( strcmp( pe->u.var.v.ident, ident ) == 0 ) {
       found = TRUE;
       break;
     }
@@ -639,9 +660,9 @@ TYPE_ENV_PTR dup_env ( TYPE_ENV_PTR penv_org, SRC_POS_C pos ) {
       TYENV_ELEM_PTR pnew = NULL;
       pnew = alloc_tyenv_elem( pos );
       if( pnew ) {
-	assert( pmap->decl.var.v.ident );
-	assert( pmap->decl.var.v.ptype );
-	pnew->decl.var = pmap->decl.var;
+	assert( pmap->u.var.v.ident );
+	assert( pmap->u.var.v.ptype );
+	pnew->u.var = pmap->u.var;
 	pnew->pnext = NULL;
       } else {
 	penv = NULL;
@@ -673,17 +694,17 @@ static TYPE_ENV_PTR env_subst_elem ( TYPE_ENV_PTR penv, TYPE_SUBST_PTR psubst, S
   pe = penv->pmappings;
   while( pe ) {
     TYPE_CONS_PTR pty_s = NULL;
-    assert( pe->decl.var.v.ident );
-    assert( pe->decl.var.v.ptype );
+    assert( pe->u.var.v.ident );
+    assert( pe->u.var.v.ptype );
     if( penv->dnlink ) {
-      if( env_search( penv->dnlink, pe->decl.var.v.ident, 0 ) ) {
+      if( env_search( penv->dnlink, pe->u.var.v.ident, 0 ) ) {
 	pe = pe->pnext;
 	continue;
       }
     }
-    pty_s = ty_subst( psubst, pe->decl.var.v.ptype, pos );
+    pty_s = ty_subst( psubst, pe->u.var.v.ptype, pos );
     assert( pty_s );
-    pe->decl.var.v.ptype = pty_s;
+    pe->u.var.v.ptype = pty_s;
     pe = pe->pnext;
   }
   if( penv->uplink ) {
