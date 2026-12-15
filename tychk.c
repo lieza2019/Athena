@@ -413,15 +413,15 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
 	    *ppenv = env_subst( penv_unif, psubst_u, pos );
 	    ptychk_res->reason = TYCON_WELLTYPED;
 	  } else {
-	    const char *errmsg = "type mismatch with procedure type declaration.";
-	    ptychk_res->reason = TYCON_BINEXPR_TYPEMISMATCH; // !!!!!
+	    const char *errmsg = "Type mismatched with procedure type declaration.";
+	    ptychk_res->reason = TYCON_UNAEXPR_TYPEMISMATCH;
 	    ptychk_res->pexpr = pexp_inf;
 	    ptychk_res->errmsg = find_literal( errmsg, pos );
 	    pexp_inf = NULL;
 	  }
 	} else {
-	  const char *errmsg = "procedure declaration with no type.";
-	  ptychk_res->reason = TYCON_BINEXPR_TYPEMISMATCH; // !!!!!
+	  const char *errmsg = "return statement has no procedure.";
+	  ptychk_res->reason = TYCON_UNAEXPR_TYPEMISMATCH;
 	  ptychk_res->pexpr = pexp_inf;
 	  ptychk_res->errmsg = find_literal( errmsg, pos );
 	  pexp_inf = NULL;
