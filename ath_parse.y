@@ -571,6 +571,7 @@ primary_expr : TK_IDENT {
   assert( ident );
   pe_pri = alloc_expr_cons( pos );
   if( pe_pri ) {
+    VAR_ATTRIB_PTR pvar = NULL;
     SYM_ENTITY_PTR psym = NULL;
     pe_pri->pos = pos;
     pe_pri->mnemonic = MNC_RVALUE;
@@ -584,13 +585,10 @@ primary_expr : TK_IDENT {
 	case DECL_PROC:
 	  break;
 	case DECL_VAR:
-	  assert( psym->u.decl.u.variable.pvar );
-	  {
-	    VAR_ATTRIB_PTR pvar = pdecl->u.variable.pvar;
-	    assert( pvar->ident );
-	    assert( strcmp( pvar->ident, pdecl->ident ) == 0 );
-	    pe_pri->kids.body.refaddr.pvar = pvar;
-	  }
+	  assert( pdecl->u.variable.pvar );
+	  pvar = pdecl->u.variable.pvar;
+	  assert( pvar->ident );
+	  assert( strcmp( pvar->ident, pdecl->ident ) == 0 );
 	  break;
 	case END_OF_DECL_KIND:
 	  /* fall thru. */
@@ -601,11 +599,18 @@ primary_expr : TK_IDENT {
       }
       psym = find_symbol_again( psym, ident );
     }
-    if( ! psym ) {
+    if( !pvar ) {
+      assert( !psym );
       err_nodef( ident, pos );
-      /* and then, regist it on symbol-table with poly type, to still continue compiling... */
-      ;
+      pvar = alloc_var_attr( pos );
+      if( pvar ) {
+	pvar->opts.var_decl.with_init = FALSE;
+	decl_var_attrib( pvar, ident, TY_POLY, NULL, NULL, pos );
+      } else
+	ath_abort( pos, ABORT_MEMLACK );
     }
+    assert( pvar );
+    pe_pri->kids.body.refaddr.pvar = pvar;
     $$ = pe_pri;
   } else
     ath_abort( pos, ABORT_MEMLACK );

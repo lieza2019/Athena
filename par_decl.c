@@ -4,7 +4,7 @@
 #include "athena.h"
 #include "y.tab.h"
 
-static void poly_var_attrib ( VAR_ATTRIB_PTR pvar_attr, char *pvar_name, EXPR_CONS_PTR pinit, SRC_POS_C pos ) {
+static void poly_var_attrib ( VAR_ATTRIB_PTR pvar_attr, const char *pvar_name, EXPR_CONS_PTR pinit, SRC_POS_C pos ) {
   const char *pident = NULL;
   assert( pvar_attr );
   assert( pvar_name );
@@ -74,7 +74,7 @@ static void int_var_attrib ( VAR_ATTRIB_PTR pvar_attr, char *pvar_name, EXPR_CON
     ath_abort( pos, ABORT_CANNOT_REG_SYNBOL );
 }
 #else
-static void int_var_attrib ( VAR_ATTRIB_PTR pvar_attr, char *pvar_name, EXPR_CONS_PTR pn_init, SRC_POS_C pos ) {
+static void int_var_attrib ( VAR_ATTRIB_PTR pvar_attr, const char *pvar_name, EXPR_CONS_PTR pn_init, SRC_POS_C pos ) {
   const char *pident = NULL;
   assert( pvar_attr );
   assert( pvar_name );
@@ -171,7 +171,7 @@ static void string_var_attrib ( VAR_ATTRIB_PTR pvar_attr, char *pvar_name, EXPR_
     ath_abort( pos, ABORT_CANNOT_REG_SYNBOL );
 }
 #else
-static void string_var_attrib ( VAR_ATTRIB_PTR pvar_attr, char *pvar_name, EXPR_CONS_PTR ps_init, SRC_POS_C pos ) {
+static void string_var_attrib ( VAR_ATTRIB_PTR pvar_attr, const char *pvar_name, EXPR_CONS_PTR ps_init, SRC_POS_C pos ) {
   const char *pident = NULL;
   assert( pvar_attr );
   assert( pvar_name );
@@ -220,7 +220,7 @@ static void string_var_attrib ( VAR_ATTRIB_PTR pvar_attr, char *pvar_name, EXPR_
 }
 #endif
 
-static void list_var_attrib ( VAR_ATTRIB_PTR pvar_attr, char *pvar_name, TYPE_CONS_PTR pty_list,
+static void list_var_attrib ( VAR_ATTRIB_PTR pvar_attr, const char *pvar_name, TYPE_CONS_PTR pty_list,
 			      EXPR_CONS_PTR pinit, SRC_POS_C pos ) {
   const char *pident = NULL;
   assert( pvar_attr );
@@ -254,7 +254,7 @@ static void list_var_attrib ( VAR_ATTRIB_PTR pvar_attr, char *pvar_name, TYPE_CO
     ath_abort( pos, ABORT_CANNOT_REG_SYNBOL );
 }
 
-VAR_ATTRIB_PTR decl_var_attrib ( VAR_ATTRIB_PTR pvar_attr, char *pvar_name,
+VAR_ATTRIB_PTR decl_var_attrib ( VAR_ATTRIB_PTR pvar_attr, const char *pvar_name,
 				 TYPE_CODE var_type, TYPE_CONS_PTR type_arg, EXPR_CONS_PTR pinit, SRC_POS_C pos ) {
   assert( pvar_attr );
   assert( pvar_name );
