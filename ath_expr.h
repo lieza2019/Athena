@@ -67,8 +67,7 @@ typedef struct expr_cons const *EXPR_CONS_PTR_C;
     && ((e)->kids.body.refaddr.pproc) )
 #else
 #define EXAM_RET_EXPR( e )						\
-  ( (((e)->mnemonic == MNC_RET) && (((e)->kids.pleft) && !((e)->kids.pright))) \
-    && ((e)->kids.body.refaddr.pproc) )
+  ( ((e)->mnemonic == MNC_RET) && (((e)->kids.pleft) && !((e)->kids.pright)) )
 #endif
 #define EXAM_ASGN_EXPR( e )						\
   (((e)->mnemonic == MNC_ASGN) && (((e)->kids.pleft) && ((e)->kids.pright)))

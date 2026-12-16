@@ -603,6 +603,8 @@ primary_expr : TK_IDENT {
     }
     if( ! psym ) {
       err_nodef( ident, pos );
+      /* and then, regist it on symbol-table with poly type, to still continue compiling... */
+      ;
     }
     $$ = pe_pri;
   } else
