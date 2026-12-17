@@ -608,16 +608,14 @@ primary_expr : TK_IDENT {
 	DECLARATION_PTR pd_var = NULL;
 	pvar->opts.var_decl.with_init = FALSE;
 	decl_var_attrib( pvar, ident, TY_POLY, NULL, NULL, pos );
-	assert( pvar );
+	assert( pvar );	
+	assert( pvar->ptype );
 	pdecl = decl_var( &pd_var, pvar, pos );
 	assert( pd_var );
 	assert( pdecl );
 	if( pdecl != pd_var )
 	  err_print( pos, COMP_ERROR_INTERNAL,
 		     "undefined symbol found in symbol-table with same name: %s.\n", ident );
-	/* and finally, add the variable defined above, onto type-environment, as follow... */
-	// ty_curve( (pexpr->kids.body.refaddr.pvar)->ptype, pos );
-	// env_add( penv_inf, pexpr->kids.body.refaddr.pvar, pos );
       } else
 	ath_abort( pos, ABORT_MEMLACK );
     }

@@ -583,7 +583,6 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
       } else {
 	err_print( pos, COMP_ERROR_INTERNAL, "environment has no type for %s.\n",
 		   (pexpr->kids.body.refaddr.pvar)->ident );
-	/* and regist it on current type-environment. */
 	ty_curve( (pexpr->kids.body.refaddr.pvar)->ptype, pos );
 	env_add( penv_inf, pexpr->kids.body.refaddr.pvar, pos );
 	assert( penv_inf );
@@ -1069,6 +1068,10 @@ TYPE_CONS_PTR tyinf_decl_var ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR 
   assert( pvar_attr->ident );
   assert( pvar_attr->ptype );
   
+  ty_curve( pvar_attr->ptype, pos );
+  env_add( *ppenv, pvar_attr, pos );
+  assert( *ppenv );
+  assert( env_lkup( *ppenv, pvar_attr->ident ) );
   pe_lval = alloc_expr_cons( pos );
   if( pe_lval ) {
     pe_lval->pos = pos;
