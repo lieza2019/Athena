@@ -994,6 +994,7 @@ TYPE_CONS_PTR tyinf_decl_proc ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR
 }
 #endif
 
+#if 0 // *****
 TYPE_CONS_PTR tyinf_decl_var ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsubst,
 			       TYPE_ENV_PTR *ppenv, VAR_ATTRIB_PTR pvar_attr, SRC_POS_C pos ) {
   EXPR_CONS_PTR pty_inf = NULL;
@@ -1055,3 +1056,66 @@ TYPE_CONS_PTR tyinf_decl_var ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR 
     ath_abort( pos, ABORT_MEMLACK );
   return r;
 }
+#else
+TYPE_CONS_PTR tyinf_decl_var ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsubst,
+			       TYPE_ENV_PTR *ppenv, VAR_ATTRIB_PTR pvar_attr, SRC_POS_C pos ) {
+  EXPR_CONS_PTR pty_inf = NULL;
+  EXPR_CONS_PTR pe_lval = NULL;
+  TYPE_CONS_PTR r = NULL;
+  assert( ptychk_res );
+  assert( ppsubst );
+  assert( ppenv );
+  assert( pvar_attr );
+  assert( pvar_attr->ident );
+  assert( pvar_attr->ptype );
+  
+  pe_lval = alloc_expr_cons( pos );
+  if( pe_lval ) {
+    pe_lval->pos = pos;
+    pe_lval->mnemonic = MNC_LVALUE;
+    pe_lval->kids.pleft = NULL;
+    pe_lval->kids.pright = NULL;
+#if 0 // *****
+    pe_lval->kids.body.refaddr.var = *pvar_attr;
+#else
+    pe_lval->kids.body.refaddr.pvar = pvar_attr;
+#endif
+    if( pvar_attr->opts.var_decl.pinitializer ) {
+      EXPR_CONS_PTR pe_asgn = NULL;
+      pe_asgn = alloc_expr_cons( pos );
+      if( pe_asgn ) {
+	pe_asgn->pos = pos;
+	pe_asgn->mnemonic = MNC_ASGN;
+	pe_asgn->kids.pleft = pe_lval;
+	pe_asgn->kids.pright = pvar_attr->opts.var_decl.pinitializer;
+	pty_inf = ty_infer( ptychk_res, ppsubst, ppenv, pe_asgn, pos );
+	if( pty_inf ) {
+	  assert( EXAM_ASGN_EXPR( pty_inf ) );
+	  assert( EXAM_LVALUE_EXPR( pty_inf->kids.pleft ) );
+	  assert( pty_inf->ptype );
+	  pvar_attr->ptype = pty_inf->ptype;
+	  pvar_attr->opts.var_decl.pinitializer = pty_inf->kids.pright;
+	} else {
+	  /* type error in variable declaration with its initialization. */
+	  ;
+	}
+      } else
+	goto failed_memalloc;
+    } else {
+      pty_inf = ty_infer( ptychk_res, ppsubst, ppenv, pe_lval, pos );
+      if( pty_inf ) {
+	assert( EXAM_LVALUE_EXPR( pty_inf ) );
+	assert( pty_inf->ptype );
+	pvar_attr->ptype = pty_inf->ptype;
+      } else {
+	/* type error on variable declaration with no initialization. */
+	;
+      }
+    }
+    r = pvar_attr->ptype;
+  } else
+  failed_memalloc:
+    ath_abort( pos, ABORT_MEMLACK );
+  return r;
+}
+#endif

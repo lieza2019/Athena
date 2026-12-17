@@ -571,6 +571,7 @@ primary_expr : TK_IDENT {
   assert( ident );
   pe_pri = alloc_expr_cons( pos );
   if( pe_pri ) {
+    DECLARATION_PTR pdecl = NULL;
     VAR_ATTRIB_PTR pvar = NULL;
     SYM_ENTITY_PTR psym = NULL;
     pe_pri->pos = pos;
@@ -578,7 +579,7 @@ primary_expr : TK_IDENT {
     psym = find_symbol( ident );
     while( psym ) {
       if( psym->kind == SYM_DECL ) {
-	DECLARATION_PTR pdecl = &psym->u.decl;
+	pdecl = &psym->u.decl;
 	assert( pdecl->ident );
 	assert( strcmp( pdecl->ident, ident ) == 0 );
 	switch( pdecl->kind ) {
@@ -604,8 +605,19 @@ primary_expr : TK_IDENT {
       err_nodef( ident, pos );
       pvar = alloc_var_attr( pos );
       if( pvar ) {
+	DECLARATION_PTR pd_var = NULL;
 	pvar->opts.var_decl.with_init = FALSE;
 	decl_var_attrib( pvar, ident, TY_POLY, NULL, NULL, pos );
+	assert( pvar );
+	pdecl = decl_var( &pd_var, pvar, pos );
+	assert( pd_var );
+	assert( pdecl );
+	if( pdecl != pd_var )
+	  err_print( pos, COMP_ERROR_INTERNAL,
+		     "undefined symbol found in symbol-table with same name: %s.\n", ident );
+	/* and finally, add the variable defined above, onto type-environment, as follow... */
+	// ty_curve( (pexpr->kids.body.refaddr.pvar)->ptype, pos );
+	// env_add( penv_inf, pexpr->kids.body.refaddr.pvar, pos );
       } else
 	ath_abort( pos, ABORT_MEMLACK );
     }
