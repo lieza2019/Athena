@@ -640,6 +640,7 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
 	  } else {
 	    const char *errmsg = "wrong type for negate operation.";
 	    ptychk_res->reason = TYCON_UNAEXPR_ILLOPERAND;
+	    ptychk_res->err_lv = COMP_ERROR_FATAL;
 	    ptychk_res->pexpr = pexp_inf;
 	    ptychk_res->errmsg = find_literal( errmsg, pos );
 	    pexp_inf = NULL;
