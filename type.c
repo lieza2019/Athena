@@ -431,7 +431,7 @@ static TYPE_CONS_PTR tyvar_rewrt ( TYPE_SUBST_PTR psubst, TYPE_CONS_PTR pty, SRC
     } else
       ath_abort( pos, ABORT_MEMLACK );
     break;
-  case TY_POLY:      
+  case TY_POLY:
     assert( pty->type.tyvars.var.ident );
     {
       TYPE_CONS_PTR pty_m = NULL;

@@ -421,6 +421,7 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
 	  } else {
 	    const char *errmsg = "Type mismatched with procedure type declaration.";
 	    ptychk_res->reason = TYCON_UNAEXPR_TYPEMISMATCH;
+	    ptychk_res->err_lv = COMP_ERROR_FATAL;
 	    ptychk_res->pexpr = pexp_inf;
 	    ptychk_res->errmsg = find_literal( errmsg, pos );
 	    pexp_inf = NULL;
@@ -428,6 +429,7 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
 	} else {
 	  const char *errmsg = "return statement has no procedure.";
 	  ptychk_res->reason = TYCON_UNAEXPR_TYPEMISMATCH;
+	  ptychk_res->err_lv = COMP_ERROR_FATAL;
 	  ptychk_res->pexpr = pexp_inf;
 	  ptychk_res->errmsg = find_literal( errmsg, pos );
 	  pexp_inf = NULL;
@@ -469,7 +471,9 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
 	  pexp_inf->kids.pleft = pe_infl;
 	  pty_infl_sr = ty_subst( psubst_r, pe_infl->ptype, pos );
 	  assert( pty_infl_sr );
+#if 0 // *****
 	  pexp_inf->ptype = pty_infl_sr;
+#endif
 	  if( ty_unify( &psubst_u, pty_infl_sr, pe_infr->ptype, pos ) ) {
 	    TYPE_ENV_PTR penv_unif = NULL;
 	    assert( psubst_u );
@@ -519,21 +523,22 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
 #endif
       ptychk_res->reason = TYCON_WELLTYPED;
 #else
-      pe = env_lkup( penv_inf, (pexpr->kids.body.refaddr.pvar)->ident );
+      pe = env_lkup( penv_inf, (pexp_inf->kids.body.refaddr.pvar)->ident );
       if( pe ) {
-	assert( strcmp( pe->u.var.v.ident, (pexpr->kids.body.refaddr.pvar)->ident ) == 0 );
+	assert( strcmp( pe->u.var.v.ident, (pexp_inf->kids.body.refaddr.pvar)->ident ) == 0 );
 	assert( pe->u.var.plnk_symtbl );
 	assert( pe->u.var.v.ptype );
 	ptychk_res->reason = TYCON_WELLTYPED;
       } else {
 	err_print( pos, COMP_ERROR_INTERNAL, "environment has no type for %s.\n",
-		   (pexpr->kids.body.refaddr.pvar)->ident );
-	ty_curve( (pexpr->kids.body.refaddr.pvar)->ptype, pos );
+		   (pexp_inf->kids.body.refaddr.pvar)->ident );
+	ty_curve( (pexp_inf->kids.body.refaddr.pvar)->ptype, pos );
 	env_add( penv_inf, pexpr->kids.body.refaddr.pvar, pos );
 	assert( penv_inf );
-	pe = env_lkup( penv_inf, (pexpr->kids.body.refaddr.pvar)->ident );
+	pe = env_lkup( penv_inf, (pexp_inf->kids.body.refaddr.pvar)->ident );
 	assert( pe );
 	ptychk_res->reason = TYCON_ILLTYENV_NOTFOUND;
+	ptychk_res->err_lv = COMP_ERROR_INTERNAL;
       }
 #endif
       pexp_inf->ptype = pe->u.var.v.ptype;
@@ -577,9 +582,9 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
       pexp_inf->kids = pexpr->kids;
       penv_inf = dup_env( *ppenv, pos );
       assert( penv_inf );
-      pe = env_lkup( penv_inf, (pexpr->kids.body.refaddr.pvar)->ident );
+      pe = env_lkup( penv_inf, (pexp_inf->kids.body.refaddr.pvar)->ident );
       if( pe ) {
-	assert( strcmp( pe->u.var.v.ident, (pexpr->kids.body.refaddr.pvar)->ident ) == 0 );
+	assert( strcmp( pe->u.var.v.ident, (pexp_inf->kids.body.refaddr.pvar)->ident ) == 0 );
 	assert( pe->u.var.plnk_symtbl );
 	assert( pe->u.var.v.ptype );
 	pexp_inf->ptype = pe->u.var.v.ptype;
@@ -589,13 +594,14 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
       } else {
 	err_print( pos, COMP_ERROR_INTERNAL, "environment has no type for %s.\n",
 		   (pexpr->kids.body.refaddr.pvar)->ident );
-	ty_curve( (pexpr->kids.body.refaddr.pvar)->ptype, pos );
-	env_add( penv_inf, pexpr->kids.body.refaddr.pvar, pos );
+	ty_curve( (pexp_inf->kids.body.refaddr.pvar)->ptype, pos );
+	env_add( penv_inf, pexp_inf->kids.body.refaddr.pvar, pos );
 	assert( penv_inf );
-	pe = env_lkup( penv_inf, (pexpr->kids.body.refaddr.pvar)->ident );
+	pe = env_lkup( penv_inf, (pexp_inf->kids.body.refaddr.pvar)->ident );
 	assert( pe );
 	pexp_inf->ptype = pe->u.var.v.ptype;
 	ptychk_res->reason = TYCON_ILLTYENV_NOTFOUND;
+	ptychk_res->err_lv = COMP_ERROR_INTERNAL;
       }
       *ppenv = penv_inf;
     } else
@@ -620,7 +626,9 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
 	assert( psubst_l );
 	assert( penv_infl );
 	pexp_inf->kids.pleft = pe_infl;
+#if 0 // *****
 	pexp_inf->ptype = pe_infl->ptype;
+#endif
 	pty_int = alloc_type_cons( pos );
 	if( pty_int ) {
 	  TYPE_SUBST_PTR psubst_u = NULL;
@@ -662,9 +670,14 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
     break;
   case MNC_PREDECR:
     assert( EXAM_PREDECR_EXPR( pexpr ) );
+#if 0 // *****
     goto tyinf_decr;
+#else
+    goto tyinf_incr;
+#endif
   case MNC_PSTDECR:
     assert( EXAM_PSTDECR_EXPR( pexpr ) );
+#if 0 // *****
   tyinf_decr:
     pexp_inf = alloc_expr_cons( pos );
     if( pexp_inf ) {
@@ -686,7 +699,9 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
 	assert( psubst_l );
 	assert( penv_infl );
 	pexp_inf->kids.pleft = pe_infl;
+#if 0 // *****
 	pexp_inf->ptype = pe_infl->ptype;
+#endif
 	if( pe_infl->mnemonic == MNC_RVALUE ) {
 	  TYPE_CONS_PTR pty_int = NULL;
 	  pty_int = alloc_type_cons( pos );
@@ -700,8 +715,12 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
 	      pty_infl_su = ty_subst( psubst_u, pe_infl->ptype, pos );
 	      assert( pty_infl_su );
 	      assert( pty_infl_su->type.ty == TY_INT );
-	      pe_infl->ptype = pty_infl_su;
+#if 0 // ******
+	      pe_infl->ptype = pty_infl_su; // !!!!!
 	      pexp_inf->ptype = pe_infl->ptype;
+#else
+	      pexp_inf->ptype = pty_infl_su;
+#endif
 	      *ppsubst = comp_subst( psubst_u, psubst_l, pos );
 	      penv_unif = dup_env( penv_infl, pos );
 	      assert( penv_unif );
@@ -710,6 +729,7 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
 	    } else {
 	      const char *errmsg = "wrong type for decrement operation.";
 	      ptychk_res->reason = TYCON_UNAEXPR_TYPEMISMATCH;
+	      ptychk_res->err_lv = COMP_ERROR_FATAL;
 	      ptychk_res->pexpr = pexp_inf;
 	      ptychk_res->errmsg = find_literal( errmsg, pos );
 	      pexp_inf = NULL;
@@ -719,6 +739,7 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
 	} else {
 	  const char *errmsg = "memory object is requred as decrement operation.";
 	  ptychk_res->reason = TYCON_UNAEXPR_ILLOPERAND;
+	  ptychk_res->err_lv = COMP_ERROR_FATAL;
 	  ptychk_res->pexpr = pexp_inf;
 	  ptychk_res->errmsg = find_literal( errmsg, pos );
 	  pexp_inf = NULL;
@@ -730,6 +751,9 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
     } else
       goto memlack;
     break;
+#else
+    goto tyinf_incr;
+#endif
   case MNC_PREINCR:
     assert( EXAM_PREINCR_EXPR( pexpr ) );
     goto tyinf_incr;
@@ -742,12 +766,18 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
       TYPE_SUBST_PTR psubst_l = NULL;
       EXPR_CONS_PTR pe_infl = NULL;
       pexp_inf->pos = pos;
+#if 0 // *****
       if( pexpr->mnemonic == MNC_PSTINCR )
 	pexp_inf->mnemonic = MNC_PSTINCR;
       else {
 	assert( pexpr->mnemonic == MNC_PREINCR );
 	pexp_inf->mnemonic = MNC_PREINCR;
       }
+#else
+      assert( (pexpr->mnemonic == MNC_PREDECR) || (pexpr->mnemonic == MNC_PSTDECR) ||
+	      (pexpr->mnemonic == MNC_PREINCR) || (pexpr->mnemonic == MNC_PSTINCR) );
+      pexp_inf->mnemonic = pexpr->mnemonic;
+#endif
       pexp_inf->kids = pexpr->kids;
       assert( pexp_inf->kids.pleft );
       pe_infl = ty_infer( ptychk_res, &psubst_l, &penv_infl, pexp_inf->kids.pleft, pos );
@@ -756,7 +786,9 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
 	assert( psubst_l );
 	assert( penv_infl );
 	pexp_inf->kids.pleft = pe_infl;
+#if 0 // *****
 	pexp_inf->ptype = pe_infl->ptype;
+#endif
 	if( pe_infl->mnemonic == MNC_RVALUE ) {
 	  TYPE_CONS_PTR pty_int = NULL;
 	  pty_int = alloc_type_cons( pos );
@@ -770,8 +802,12 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
 	      pty_infl_su = ty_subst( psubst_u, pe_infl->ptype, pos );
 	      assert( pty_infl_su );
 	      assert( pty_infl_su->type.ty == TY_INT );
+#if 0 // *****
 	      pe_infl->ptype = pty_infl_su;
 	      pexp_inf->ptype = pe_infl->ptype;
+#else
+	      pexp_inf->ptype = pty_infl_su;
+#endif
 	      *ppsubst = comp_subst( psubst_u, psubst_l, pos );
 	      penv_unif = dup_env( penv_infl, pos );
 	      assert( penv_unif );
@@ -780,6 +816,7 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
 	    } else {
 	      const char *errmsg = "wrong type for increment operation.";
 	      ptychk_res->reason = TYCON_UNAEXPR_TYPEMISMATCH;
+	      ptychk_res->err_lv = COMP_ERROR_FATAL;
 	      ptychk_res->pexpr = pexp_inf;
 	      ptychk_res->errmsg = find_literal( errmsg, pos );
 	      pexp_inf = NULL;
@@ -789,6 +826,7 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
 	} else {
 	  const char *errmsg = "memory object is requred as increment operation.";
 	  ptychk_res->reason = TYCON_UNAEXPR_ILLOPERAND;
+	  ptychk_res->err_lv = COMP_ERROR_FATAL;
 	  ptychk_res->pexpr = pexp_inf;
 	  ptychk_res->errmsg = find_literal( errmsg, pos );
 	  pexp_inf = NULL;
@@ -800,6 +838,7 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
     } else
       goto memlack;
     break;
+#if 0 // *****
   case MNC_MUL:
     assert( EXAM_MUL_EXPR( pexpr ) );
     goto tyinf_binexpr;
@@ -907,6 +946,116 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
   case MNC_DIV:
     assert( EXAM_DIV_EXPR( pexpr ) );
     break;
+#else
+  case MNC_MUL:
+    assert( EXAM_MUL_EXPR( pexpr ) );
+    goto tyinf_binexpr;
+  case MNC_ADD:
+    assert( EXAM_ADD_EXPR( pexpr ) );
+    goto tyinf_binexpr;
+  case MNC_SUB:
+    assert( EXAM_SUB_EXPR( pexpr ) );
+    goto tyinf_binexpr;
+  case MNC_DIV:
+    assert( EXAM_DIV_EXPR( pexpr ) );
+  tyinf_binexpr:
+    assert( (pexpr->mnemonic == MNC_MUL) ||
+	    (pexpr->mnemonic == MNC_ADD) ||
+	    (pexpr->mnemonic == MNC_SUB) ||
+	    (pexpr->mnemonic == MNC_DIV) );
+    pexp_inf = alloc_expr_cons( pos );
+    if( pexp_inf ) {
+      TYPE_ENV_PTR penv_infl = *ppenv;
+      TYPE_SUBST_PTR psubst_l = NULL;
+      EXPR_CONS_PTR pe_infl = NULL;
+      pexp_inf->pos = pos;
+      pexp_inf->mnemonic = pexpr->mnemonic;
+      pe_infl = ty_infer( ptychk_res, &psubst_l, &penv_infl, pexpr->kids.pleft, pos );
+      if( pe_infl ) {
+	TYPE_ENV_PTR penv_infr = penv_infl;
+	TYPE_SUBST_PTR psubst_r = NULL;
+	EXPR_CONS_PTR pe_infr = NULL;
+	assert( pe_infl->ptype );
+	assert( psubst_l );
+	assert( penv_infl );
+	pe_infr = ty_infer( ptychk_res, &psubst_r, &penv_infr, pexpr->kids.pright, pos );
+	if( pe_infr ) {
+	  TYPE_SUBST_PTR psubst_u = NULL;
+	  TYPE_CONS_PTR pty_infl_sr = NULL;
+	  assert( pe_infr->ptype );
+	  assert( psubst_r );
+	  assert( penv_infr );
+	  pexp_inf->kids.pright = pe_infr;
+	  pexp_inf->kids.pleft = pe_infl;
+	  pty_infl_sr = ty_subst( psubst_r, pe_infl->ptype, pos );
+	  assert( pty_infl_sr );
+	  pexp_inf->ptype = pty_infl_sr; // !!!!!
+	  if( ty_unify( &psubst_u, pty_infl_sr, pe_infr->ptype, pos ) ) {
+	    TYPE_CONS_PTR pty_infl_su = NULL;
+	    TYPE_CONS_PTR pty_infr_su = NULL;
+	    TYPE_CONS_PTR pty_int = NULL;
+	    assert( psubst_u );
+	    pty_infl_su = ty_subst( psubst_u, pty_infl_sr, pos );
+	    assert( pty_infl_su );
+	    pty_infr_su = ty_subst( psubst_u, pe_infr->ptype, pos );
+	    assert( pty_infr_su );
+	    (pexp_inf->kids.pright)->ptype = pty_infr_su;
+	    (pexp_inf->kids.pleft)->ptype = pty_infl_su;
+	    pexp_inf->ptype = pty_infl_su;
+	    pty_int = alloc_type_cons( pos );
+	    if( pty_int ) {
+	      TYPE_SUBST_PTR psubst_int = NULL;
+	      pty_int->type.ty = TY_INT;
+	      if( ty_unify( &psubst_int, pty_infl_su, pty_int, pos ) ) {
+ 		TYPE_ENV_PTR penv_unif = NULL;
+		TYPE_SUBST_PTR psubst_env = NULL;
+		TYPE_CONS_PTR pty_infl_sint = NULL;
+		TYPE_CONS_PTR pty_infr_sint = NULL;
+		assert( psubst_int );
+		pty_infl_sint = ty_subst( psubst_int, pty_infl_su, pos );
+		assert( pty_infl_sint );
+		pty_infr_sint = ty_subst( psubst_int, pty_infr_su, pos );
+		assert( pty_infr_sint );
+		(pexp_inf->kids.pright)->ptype = pty_infr_sint;
+		(pexp_inf->kids.pleft)->ptype = pty_infl_sint;
+		pexp_inf->ptype = pty_infl_sint;
+		assert( (pexp_inf->ptype)->type.ty == TY_INT );
+		psubst_env = comp_subst( psubst_int, psubst_u, pos );
+		assert( psubst_env );
+		penv_unif = dup_env( penv_infr, pos );
+		assert( penv_unif );
+		*ppenv = env_subst( penv_unif, psubst_env, pos );
+		assert( *ppenv );
+		*ppsubst = comp_subst( psubst_env, comp_subst( psubst_r, psubst_l, pos ), pos );
+		assert( *ppsubst );
+	      } else {
+		const char *errmsg = "wrong type for binary operation.";
+		ptychk_res->reason = TYCON_BINEXPR_TYPEMISMATCH;
+		ptychk_res->pexpr = pexp_inf;
+		ptychk_res->errmsg = find_literal( errmsg, pos );
+		pexp_inf = NULL;
+	      }
+	    } else
+	      goto memlack;
+	  } else {
+	    const char *errmsg = "type inconsistency in binary expression operands.";
+	    ptychk_res->reason = TYCON_BINEXPR_TYPEMISMATCH;
+	    ptychk_res->pexpr = pexp_inf;
+	    ptychk_res->errmsg = find_literal( errmsg, pos );
+	    pexp_inf = NULL;
+	  }
+	} else {
+	  ERRMSG_SUPPRESS( ptychk_res );
+	  pexp_inf = NULL;
+	}
+      } else {
+	ERRMSG_SUPPRESS( ptychk_res );
+	pexp_inf = NULL;
+      }
+    } else
+      goto memlack;
+    break;
+#endif
   case MNC_LIST:
     break;
   case MNC_CONST:
