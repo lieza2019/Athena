@@ -413,10 +413,12 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
 	    pty_infl_su = ty_subst( psubst_u, pe_infl->ptype, pos );
 	    assert( pty_infl_su );
 	    pexp_inf->ptype = pty_infl_su;
-	    *ppsubst = comp_subst( psubst_u, psubst_l, pos );
 	    penv_unif = dup_env( penv_infl, pos );
 	    assert( penv_unif );
 	    *ppenv = env_subst( penv_unif, psubst_u, pos );
+	    assert( *ppenv );
+	    *ppsubst = comp_subst( psubst_u, psubst_l, pos );
+	    assert( *ppsubst );
 	    ptychk_res->reason = TYCON_WELLTYPED;
 	  } else {
 	    const char *errmsg = "Type mismatched with procedure type declaration.";
@@ -479,10 +481,12 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
 	    assert( psubst_u );
 	    pexp_inf->ptype = ty_subst( psubst_u, pty_infl_sr, pos );
 	    assert( pexp_inf->ptype );
-	    *ppsubst = comp_subst( psubst_u, comp_subst( psubst_r, psubst_l, pos ), pos );
 	    penv_unif = dup_env( penv_infr, pos );
 	    assert( penv_unif );
 	    *ppenv = env_subst( penv_unif, psubst_u, pos );
+	    assert( *ppenv );
+	    *ppsubst = comp_subst( psubst_u, comp_subst( psubst_r, psubst_l, pos ), pos );
+	    assert( *ppsubst );
 	    ptychk_res->reason = TYCON_WELLTYPED;
 	  } else {
 	    ptychk_res->reason = TYCON_ASGN_TYPEMISMATCH;
@@ -645,11 +649,13 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
 	    pexp_inf->ptype = pe_infl->ptype;
 #else
 	    pexp_inf->ptype = pty_infl_su;
-#endif
-	    *ppsubst = comp_subst( psubst_u, psubst_l, pos );
+#endif	    
 	    penv_unif = dup_env( penv_infl, pos );
 	    assert( penv_unif );
 	    *ppenv = env_subst( penv_unif, psubst_u, pos );
+	    assert( *ppenv );
+	    *ppsubst = comp_subst( psubst_u, psubst_l, pos );
+	    assert( *ppsubst );
 	    ptychk_res->reason = TYCON_WELLTYPED;
 	  } else {
 	    const char *errmsg = "wrong type for negate operation.";
@@ -774,8 +780,10 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
 	pexp_inf->mnemonic = MNC_PREINCR;
       }
 #else
-      assert( (pexpr->mnemonic == MNC_PREDECR) || (pexpr->mnemonic == MNC_PSTDECR) ||
-	      (pexpr->mnemonic == MNC_PREINCR) || (pexpr->mnemonic == MNC_PSTINCR) );
+      assert( (pexpr->mnemonic == MNC_PREDECR) ||
+	      (pexpr->mnemonic == MNC_PSTDECR) ||
+	      (pexpr->mnemonic == MNC_PREINCR) ||
+	      (pexpr->mnemonic == MNC_PSTINCR) );
       pexp_inf->mnemonic = pexpr->mnemonic;
 #endif
       pexp_inf->kids = pexpr->kids;
@@ -807,11 +815,13 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
 	      pexp_inf->ptype = pe_infl->ptype;
 #else
 	      pexp_inf->ptype = pty_infl_su;
-#endif
-	      *ppsubst = comp_subst( psubst_u, psubst_l, pos );
+#endif	      
 	      penv_unif = dup_env( penv_infl, pos );
 	      assert( penv_unif );
 	      *ppenv = env_subst( penv_unif, psubst_u, pos );
+	      assert( *ppenv );
+	      *ppsubst = comp_subst( psubst_u, psubst_l, pos );
+	      assert( *ppsubst );
 	      ptychk_res->reason = TYCON_WELLTYPED;
 	    } else {
 	      const char *errmsg = "wrong type for increment operation.";
@@ -989,19 +999,25 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
 	  pexp_inf->kids.pleft = pe_infl;
 	  pty_infl_sr = ty_subst( psubst_r, pe_infl->ptype, pos );
 	  assert( pty_infl_sr );
+#if 0 // *****
 	  pexp_inf->ptype = pty_infl_sr; // !!!!!
+#endif
 	  if( ty_unify( &psubst_u, pty_infl_sr, pe_infr->ptype, pos ) ) {
 	    TYPE_CONS_PTR pty_infl_su = NULL;
+#if 0 // *****
 	    TYPE_CONS_PTR pty_infr_su = NULL;
+#endif
 	    TYPE_CONS_PTR pty_int = NULL;
 	    assert( psubst_u );
 	    pty_infl_su = ty_subst( psubst_u, pty_infl_sr, pos );
 	    assert( pty_infl_su );
+#if 0 // *****
 	    pty_infr_su = ty_subst( psubst_u, pe_infr->ptype, pos );
 	    assert( pty_infr_su );
-	    (pexp_inf->kids.pright)->ptype = pty_infr_su;
-	    (pexp_inf->kids.pleft)->ptype = pty_infl_su;
-	    pexp_inf->ptype = pty_infl_su;
+	    (pexp_inf->kids.pright)->ptype = pty_infr_su; // !!!!!
+	    (pexp_inf->kids.pleft)->ptype = pty_infl_su; // !!!!!
+	    pexp_inf->ptype = pty_infl_su; // !!!!!
+#endif
 	    pty_int = alloc_type_cons( pos );
 	    if( pty_int ) {
 	      TYPE_SUBST_PTR psubst_int = NULL;
@@ -1010,14 +1026,18 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
  		TYPE_ENV_PTR penv_unif = NULL;
 		TYPE_SUBST_PTR psubst_env = NULL;
 		TYPE_CONS_PTR pty_infl_sint = NULL;
+#if 0 // *****
 		TYPE_CONS_PTR pty_infr_sint = NULL;
+#endif
 		assert( psubst_int );
 		pty_infl_sint = ty_subst( psubst_int, pty_infl_su, pos );
 		assert( pty_infl_sint );
+#if 0 // *****
 		pty_infr_sint = ty_subst( psubst_int, pty_infr_su, pos );
 		assert( pty_infr_sint );
 		(pexp_inf->kids.pright)->ptype = pty_infr_sint;
 		(pexp_inf->kids.pleft)->ptype = pty_infl_sint;
+#endif
 		pexp_inf->ptype = pty_infl_sint;
 		assert( (pexp_inf->ptype)->type.ty == TY_INT );
 		psubst_env = comp_subst( psubst_int, psubst_u, pos );
@@ -1028,9 +1048,11 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
 		assert( *ppenv );
 		*ppsubst = comp_subst( psubst_env, comp_subst( psubst_r, psubst_l, pos ), pos );
 		assert( *ppsubst );
+		ptychk_res->reason = TYCON_WELLTYPED;
 	      } else {
 		const char *errmsg = "wrong type for binary operation.";
 		ptychk_res->reason = TYCON_BINEXPR_TYPEMISMATCH;
+		ptychk_res->err_lv = COMP_ERROR_FATAL;
 		ptychk_res->pexpr = pexp_inf;
 		ptychk_res->errmsg = find_literal( errmsg, pos );
 		pexp_inf = NULL;
@@ -1040,6 +1062,7 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
 	  } else {
 	    const char *errmsg = "type inconsistency in binary expression operands.";
 	    ptychk_res->reason = TYCON_BINEXPR_TYPEMISMATCH;
+	    ptychk_res->err_lv = COMP_ERROR_FATAL;
 	    ptychk_res->pexpr = pexp_inf;
 	    ptychk_res->errmsg = find_literal( errmsg, pos );
 	    pexp_inf = NULL;
