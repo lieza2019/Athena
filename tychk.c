@@ -392,7 +392,13 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
       assert( pexp_inf->kids.pleft );
       pe_infl = ty_infer( ptychk_res, &psubst_l, &penv_infl, pexp_inf->kids.pleft, pos );
       if( pe_infl ) {
+#if 0 // *****
 	TYPE_CONS_PTR pty_proc = (pexpr->kids.body.refaddr.pproc)->ptype;
+#else
+	TYPE_CONS_PTR pty_proc = NULL;
+	if( pexpr->kids.body.refaddr.pproc )
+	  pty_proc = (pexpr->kids.body.refaddr.pproc)->ptype;
+#endif
 	assert( pe_infl->ptype );
 	assert( psubst_l );
 	assert( penv_infl );
