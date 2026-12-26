@@ -1103,6 +1103,33 @@ EXPR_CONS_PTR ty_infer ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsub
   return pexp_inf;
 }
 
+EXPR_CONS_PTR tychk_expr ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsubst,
+			   TYPE_ENV_PTR *ppenv, EXPR_CONS_PTR pexpr, SRC_POS_C pos ) {
+  EXPR_CONS_PTR pe_inf = NULL;
+  assert( ptychk_res );
+  assert( ppsubst );
+  assert( *ppsubst );
+  assert( ppenv );
+  assert( *ppenv );
+  assert( pexpr );
+  
+  pe_inf = ty_infer( ptychk_res, ppsubst, ppenv, pexpr, pos );
+  if( ! pe_inf ) {
+    assert( ptychk_res->reason != TYCON_WELLTYPED );
+    pexpr->ptype = alloc_type_cons( pos );
+    if( pexpr->ptype ) {
+      (pexpr->ptype)->type.ty = EXPR_DEFAULT_TYPE;
+      pe_inf = pexpr;
+    } else
+      ath_abort( pos, ABORT_MEMLACK );
+  }
+  assert( pe_inf );
+  if( ptychk_res->reason != TYCON_WELLTYPED ) {
+    ERRMSG_TYCON_MISMATCH( ptychk_res, COMP_ERROR_FATAL, pos, NOAUXMSG_TYCON_MISMATCH );
+  }
+  return pe_inf;
+}
+
 #if 0 // *****
 TYPE_CONS_PTR tyinf_decl_proc ( PROC_ATTRIB_PTR pproc_attr, SRC_POS_C pos ) {
   assert( pproc_attr );

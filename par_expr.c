@@ -382,6 +382,7 @@ EXPR_CONS_PTR rval_primary_expr ( const char *ident, SRC_POS_C pos ) {
 #endif
 #endif
 
+#if 0 // *****
 EXPR_CONS_PTR tychk_expr ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsubst, TYPE_ENV_PTR *ppenv, EXPR_CONS_PTR pexpr, SRC_POS_C pos ) {
   EXPR_CONS_PTR pe_inf = NULL;
   assert( ptychk_res );
@@ -396,7 +397,7 @@ EXPR_CONS_PTR tychk_expr ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *pps
     assert( ptychk_res->reason != TYCON_WELLTYPED );
     pexpr->ptype = alloc_type_cons( pos );
     if( pexpr->ptype ) {
-      (pexpr->ptype)->type.ty = TY_INT;
+      (pexpr->ptype)->type.ty = EXPR_DEFAULT_TYPE;
       pe_inf = pexpr;
     } else
       ath_abort( pos, ABORT_MEMLACK );
@@ -407,3 +408,4 @@ EXPR_CONS_PTR tychk_expr ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *pps
   }
   return pe_inf;
 }
+#endif
