@@ -114,7 +114,11 @@ extern BOOL stmt_decl_var ( STATEMENT_PTR *ppstmt, VAR_ATTRIB_PTR pvar_attr, SRC
 /* from lisp.c */
 
 /* from par_tychk.c */
+#if 0 // *****
 extern TYPE_CONS_PTR tychk_decl_proc ( PROC_ATTRIB_PTR pproc, SRC_POS_C pos );
+#else
+extern TYPE_CONS_PTR tychk_decl_proc ( PROC_ATTRIB_PTR pproc_attr, SRC_POS_C pos );
+#endif
 extern TYPE_CONS_PTR tychk_decl_var ( STATEMENT_PTR pstmt, SRC_POS_C pos );
 
 /* from par_expr.c */

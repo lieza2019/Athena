@@ -1164,6 +1164,7 @@ TYPE_CONS_PTR tyinf_decl_proc ( PROC_ATTRIB_PTR pproc_attr, SRC_POS_C pos ) {
   return pproc_attr->ptype;
 }
 #else
+#if 0 // *****
 TYPE_CONS_PTR tyinf_decl_proc ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsubst,
 				PROC_ATTRIB_PTR pproc_attr, SRC_POS_C pos ) {
   assert( ptychk_res );
@@ -1197,6 +1198,7 @@ TYPE_CONS_PTR tyinf_decl_proc ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR
     assert( ! pproc_attr->stmts.plast );
   return pproc_attr->ptype;
 }
+#endif
 #endif
 
 #if 0 // *****

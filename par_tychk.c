@@ -4,21 +4,7 @@
 #include "athena.h"
 #include "y.tab.h"
 
-static void reveal_env ( TYPE_ENV_PTR penv_stmt ) {
-  TYPE_ENV_PTR penv = penv_stmt;
-  while( penv ) {
-    TYENV_ELEM_PTR pelem = penv->pmappings;
-    while( pelem ) {
-      assert( pelem->u.var.v.ident );
-      assert( pelem->u.var.v.ptype );
-      assert( pelem->u.var.plnk_symtbl );
-      (pelem->u.var.plnk_symtbl)->ptype = pelem->u.var.v.ptype;
-      pelem = pelem->pnext;
-    }
-    penv = penv->uplink;
-  }
-}
-
+#if 0 // *****
 TYPE_CONS_PTR tychk_decl_proc ( PROC_ATTRIB_PTR pproc, SRC_POS_C pos ) {
   TYPE_CONS_PTR pty_inf = NULL;
   assert( pproc );
@@ -44,6 +30,53 @@ TYPE_CONS_PTR tychk_decl_proc ( PROC_ATTRIB_PTR pproc, SRC_POS_C pos ) {
     ;
   }
   return pproc->ptype;
+}
+#else
+TYPE_CONS_PTR tychk_decl_proc ( PROC_ATTRIB_PTR pproc_attr, SRC_POS_C pos ) {
+  assert( pproc_attr );
+  
+  if( pproc_attr->stmts.phead ) {
+    STATEMENT_PTR pst_last = pproc_attr->stmts.plast;
+    assert( pproc_attr->stmts.plast );
+    if( pst_last->sort == STMT_RETURN ) {
+      if( pst_last->u.pexpr ) {
+	TYCHK_RESULT_DESC tychk_res = { TYCON_WELLTYPED };
+	TYPE_SUBST_PTR psubst = NULL;
+	EXPR_CONS_PTR prete_inf = NULL;
+	prete_inf = ty_infer( &tychk_res, &psubst, &pst_last->penv, pst_last->u.pexpr, pos );
+	if( prete_inf ) {
+	  assert( prete_inf->ptype );
+	  assert( pst_last->sort == STMT_RETURN );
+	  (pproc_attr->stmts.plast)->u.pexpr = prete_inf;
+	  pproc_attr->ptype = prete_inf->ptype;
+	}
+      } else {
+	;
+      }
+    } else {
+      ;
+    }
+  } else {
+    assert( ! pproc_attr->stmts.plast );
+    ;
+  }
+  return pproc_attr->ptype;
+}
+#endif
+
+static void reveal_env ( TYPE_ENV_PTR penv_stmt ) {
+  TYPE_ENV_PTR penv = penv_stmt;
+  while( penv ) {
+    TYENV_ELEM_PTR pelem = penv->pmappings;
+    while( pelem ) {
+      assert( pelem->u.var.v.ident );
+      assert( pelem->u.var.v.ptype );
+      assert( pelem->u.var.plnk_symtbl );
+      (pelem->u.var.plnk_symtbl)->ptype = pelem->u.var.v.ptype;
+      pelem = pelem->pnext;
+    }
+    penv = penv->uplink;
+  }
 }
 
 #if 0 // *****

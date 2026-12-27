@@ -419,27 +419,27 @@ EXPR_CONS_PTR value_list_elem ( TYPE_CODE elem_ty, void *pelem_val, EXPR_CONS_PT
 }
 
 PROC_ATTRIB_PTR decl_proc ( char *proc_name, TYPE_CONS_PTR pproc_ty, VAR_ATTRIB_PTR pargs, SRC_POS_C pos ) {
-  PROC_ATTRIB_PTR pproc = NULL;
+  PROC_ATTRIB_PTR pproc_attr = NULL;
   assert( proc_name );
-  pproc = alloc_proc_attr( pos );
-  if( pproc ) {
+  pproc_attr = alloc_proc_attr( pos );
+  if( pproc_attr ) {
     STATEMENT_PTR phead = NULL;
     STATEMENT_PTR plast = NULL;
     VAR_ATTRIB_PTR pa = NULL;
-    pproc->pos = pos;
-    pproc->ident = proc_name;
-    pproc->ptype = pproc_ty;
-    if( ! pproc->ptype ) {
+    pproc_attr->pos = pos;
+    pproc_attr->ident = proc_name;
+    pproc_attr->ptype = pproc_ty;
+    if( ! pproc_attr->ptype ) {
       TYPE_CONS_PTR pty_int = NULL;
       pty_int = alloc_type_cons( pos );
       if( pty_int ) {
 	pty_int->type.ty = TY_INT;
-	pproc->ptype = pty_int;
+	pproc_attr->ptype = pty_int;
       } else
 	ath_abort( pos, ABORT_MEMLACK );
     }
-    pproc->pargs = pargs;
-    pa = pproc->pargs;
+    pproc_attr->pargs = pargs;
+    pa = pproc_attr->pargs;
     while( pa ) {
       STATEMENT_PTR pa_decl = NULL;
       pa_decl = vardecl2_stmt( pa, pa->pos );
@@ -460,5 +460,5 @@ PROC_ATTRIB_PTR decl_proc ( char *proc_name, TYPE_CONS_PTR pproc_ty, VAR_ATTRIB_
     statements.plast = plast;
   } else
     ath_abort( pos, ABORT_MEMLACK );
-  return pproc;
+  return pproc_attr;
 }

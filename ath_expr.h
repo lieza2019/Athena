@@ -1,6 +1,10 @@
 typedef enum mnemonic_code {
+#if 0 // *****
   MNC_RET = 1,
   MNC_CALL,
+#else
+  MNC_CALL = 1,
+#endif
   MNC_ASGN,
   MNC_LVALUE,
   MNC_RVALUE,
