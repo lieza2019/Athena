@@ -83,10 +83,10 @@ extern EXPR_CONS_PTR tychk_expr ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_P
 #if 0 // *****
 extern TYPE_CONS_PTR tyinf_decl_proc ( PROC_ATTRIB_PTR pproc_attr, SRC_POS_C pos );
 #else
-extern TYPE_CONS_PTR tyinf_decl_proc ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsubst, PROC_ATTRIB_PTR pproc_attr, SRC_POS_C pos );
+extern EXPR_CONS_PTR tyinf_decl_proc ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsubst, TYPE_ENV_PTR *ppenv, PROC_ATTRIB_PTR pproc_attr, EXPR_CONS_PTR pexp_ret, SRC_POS_C pos );
 #endif				
 extern TYPE_CONS_PTR tyinf_decl_var ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsubst, TYPE_ENV_PTR *ppenv, VAR_ATTRIB_PTR pvar_attr, SRC_POS_C pos );
-
+	
 /* from expr.c */
 extern EXPR_CONS_PTR alloc_expr_cons ( SRC_POS_C pos );
 extern void free_expr_cons ( EXPR_CONS_PTR pecons );

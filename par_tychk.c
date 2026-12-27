@@ -43,10 +43,11 @@ TYPE_CONS_PTR tychk_decl_proc ( PROC_ATTRIB_PTR pproc_attr, SRC_POS_C pos ) {
 	TYCHK_RESULT_DESC tychk_res = { TYCON_WELLTYPED };
 	TYPE_SUBST_PTR psubst = NULL;
 	EXPR_CONS_PTR prete_inf = NULL;
-	prete_inf = ty_infer( &tychk_res, &psubst, &pst_last->penv, pst_last->u.pexpr, pos );
+	prete_inf =  tyinf_decl_proc( &tychk_res, &psubst, &pst_last->penv,
+				      pproc_attr, pst_last->u.pexpr, pos );
 	if( prete_inf ) {
 	  assert( prete_inf->ptype );
-	  assert( pst_last->sort == STMT_RETURN );
+	  assert( pproc_attr->stmts.plast );
 	  (pproc_attr->stmts.plast)->u.pexpr = prete_inf;
 	  pproc_attr->ptype = prete_inf->ptype;
 	}
@@ -155,7 +156,7 @@ TYPE_CONS_PTR tychk_decl_var ( STATEMENT_PTR pstmt, SRC_POS_C pos ) {
 }
 #else
 TYPE_CONS_PTR tychk_decl_var ( STATEMENT_PTR pstmt, SRC_POS_C pos ) {
-  TYPE_CONS_PTR r = NULL;
+  TYPE_CONS_PTR pty_declvar = NULL;
   TYPE_ENV_PTR pe_vardecl = NULL;
   assert( pstmt );
   assert( pstmt->sort == STMT_DECL_VAR );
@@ -191,10 +192,11 @@ TYPE_CONS_PTR tychk_decl_var ( STATEMENT_PTR pstmt, SRC_POS_C pos ) {
     assert( env_lkup( pstmt->penv, (pstmt->u.pdecl->u.variable.pvar)->ident ) );
 #endif
     
-    r = tyinf_decl_var( &tychk_res, &psubst, &pstmt->penv, (pstmt->u.pdecl)->u.variable.pvar, pos );
+    pty_declvar = tyinf_decl_var( &tychk_res, &psubst, &pstmt->penv,
+				  (pstmt->u.pdecl)->u.variable.pvar, pos );
     assert( psubst );
     assert( pstmt->penv );
-    if( r ) {
+    if( pty_declvar ) {
       if( tychk_res.reason != TYCON_WELLTYPED ) {
 	ERRMSG_TYCON_MISMATCH( &tychk_res, COMP_ERROR_FATAL, pos, NOAUXMSG_TYCON_MISMATCH );
       }
@@ -230,6 +232,6 @@ TYPE_CONS_PTR tychk_decl_var ( STATEMENT_PTR pstmt, SRC_POS_C pos ) {
     }
   } else
     ath_abort( pos, ABORT_MEMLACK );
-  return r;
+  return pty_declvar;
 }
 #endif

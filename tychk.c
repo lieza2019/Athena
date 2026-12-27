@@ -1164,41 +1164,34 @@ TYPE_CONS_PTR tyinf_decl_proc ( PROC_ATTRIB_PTR pproc_attr, SRC_POS_C pos ) {
   return pproc_attr->ptype;
 }
 #else
-#if 0 // *****
-TYPE_CONS_PTR tyinf_decl_proc ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsubst,
-				PROC_ATTRIB_PTR pproc_attr, SRC_POS_C pos ) {
+EXPR_CONS_PTR tyinf_decl_proc ( TYCHK_RESULT_DESC_PTR ptychk_res, TYPE_SUBST_PTR *ppsubst, TYPE_ENV_PTR *ppenv,
+				PROC_ATTRIB_PTR pproc_attr, EXPR_CONS_PTR pexp_ret, SRC_POS_C pos ) {
+  EXPR_CONS_PTR pe_ret_inf = NULL;
+  EXPR_CONS_PTR pe_ret = NULL;
   assert( ptychk_res );
   assert( ppsubst );
+  assert( ppenv );
+  assert( pexp_ret );
   assert( pproc_attr );
-  if( pproc_attr->stmts.phead ) {
-    STATEMENT_PTR pst_last = pproc_attr->stmts.plast;
-    assert( pproc_attr->stmts.plast );
-    if( pst_last->sort == STMT_RETURN ) {
-      if( pst_last->u.pexpr ) {
-	EXPR_CONS_PTR pe_ret = NULL;
-	pe_ret = alloc_expr_cons( pos );
-	if( pe_ret ) {
-	  EXPR_CONS_PTR pretexp_inf = NULL;
-	  pe_ret->pos = pos;
-	  pe_ret->mnemonic = MNC_RET;
-	  pe_ret->kids.pleft = pst_last->u.pexpr;
-	  pe_ret->kids.body.refaddr.pproc = pproc_attr;
-	  pretexp_inf = ty_infer( ptychk_res, ppsubst, &pst_last->penv, pe_ret, pos );
-	  if( pretexp_inf ) {
-	    assert( EXAM_RET_EXPR( pretexp_inf ) );
-	    assert( pretexp_inf->ptype );
-	    (pproc_attr->stmts.plast)->u.pexpr = pretexp_inf->kids.pleft;
-	    pproc_attr->ptype = pretexp_inf->ptype;
-	  }
-	} else
-	  ath_abort( pos, ABORT_MEMLACK );
-      }
+  assert( pproc_attr->ptype );
+  
+  pe_ret = alloc_expr_cons( pos );
+  if( pe_ret ) {
+    pe_ret->pos = pos;
+    pe_ret->mnemonic = MNC_RET;
+    pe_ret->kids.pleft = pexp_ret;
+    pe_ret->kids.body.refaddr.pproc = pproc_attr;
+    pe_ret_inf = ty_infer( ptychk_res, ppsubst, ppenv, pe_ret, pos );
+    if( !pe_ret_inf ) {
+      assert( pe_ret );
+      pe_ret_inf = pe_ret;
+      pe_ret_inf->ptype = pproc_attr->ptype;
     }
   } else
-    assert( ! pproc_attr->stmts.plast );
-  return pproc_attr->ptype;
+    ath_abort( pos, ABORT_MEMLACK );
+  assert( pe_ret_inf );
+  return pe_ret_inf;
 }
-#endif
 #endif
 
 #if 0 // *****

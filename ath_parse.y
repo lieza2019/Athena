@@ -87,26 +87,26 @@ declarations : declarations declaration {
 declaration : proc_decl {
   SRC_POS_C pos = { @1.first_line, @1.first_column };
   SYMTBL_ENTRY_PTR psym = NULL;
-  PROC_ATTRIB_PTR pproc = $1;
+  PROC_ATTRIB_PTR pproc_attr = $1;
   assert( $1 );
   psym = new_memarea( sizeof(SYMTBL_ENTRY) );
   if( psym ) {
-    psym->ident = pproc->ident;
+    psym->ident = pproc_attr->ident;
     psym->entity.kind = SYM_DECL;
     psym->entity.u.decl.pos = pos;
-    psym->entity.u.decl.ident = pproc->ident;
+    psym->entity.u.decl.ident = pproc_attr->ident;
     psym->entity.u.decl.kind = DECL_PROC;
-    psym->entity.u.decl.u.procedure.pproc = pproc;
+    psym->entity.u.decl.u.procedure.pproc = pproc_attr;
     psym->passoc = NULL;
     psym->pnext = NULL;
     {
       SYMTBL_ENTRY_PTR ps = NULL;
       ps = reg_symbol( psym );
       assert( ps );
-      assert( strcmp( ps->ident, pproc->ident ) == 0 );
+      assert( strcmp( ps->ident, pproc_attr->ident ) == 0 );
       if( ps == psym ) {
 	TYPE_CONS_PTR pty_inf = NULL;
-	assert( ps->ident == pproc->ident );
+	assert( ps->ident == pproc_attr->ident );
 	assert( ps->entity.kind == SYM_DECL );
 	assert( ps->entity.u.decl.kind == DECL_PROC );
 	assert( CMP_SRCPOS( ps->entity.u.decl.pos, pos ) );
@@ -118,7 +118,7 @@ declaration : proc_decl {
 #endif
 	(ps->entity.u.decl.u.procedure.pproc)->ptype = pty_inf;
       } else {
-	err_redef( &ps->entity.u.decl, pproc->pos );
+	err_redef( &ps->entity.u.decl, pproc_attr->pos );
 	// and release unused psym, here.
       }
       $$ = &ps->entity.u.decl; // *pdecl = &ps->entity.u.decl;
@@ -136,7 +136,7 @@ proc_decl : proc_face statements TK_RBRA {
      statements
   */
   SRC_POS_C pos = { @1.first_line, @1.first_column };
-  PROC_ATTRIB_PTR pproc = $1;
+  PROC_ATTRIB_PTR pproc_attr = $1;
   assert( $1 );
   if( statements.phead ) {
     assert( statements.plast );
@@ -144,46 +144,46 @@ proc_decl : proc_face statements TK_RBRA {
 #if 0 // *****
     pproc->pstmts = statements.phead;
 #else
-    pproc->stmts.phead = statements.phead;
-    pproc->stmts.plast = statements.plast;
+    pproc_attr->stmts.phead = statements.phead;
+    pproc_attr->stmts.plast = statements.plast;
 #endif
     statements.phead = NULL;
     statements.plast = NULL;
   }
   leave_scope();
-  $$ = pproc;
+  $$ = pproc_attr;
 };
 proc_face : proc_decl_begin obj_type TK_IDENT TK_LPAR proc_args TK_RPAR TK_LBRA {
   SRC_POS_C pos = { @1.first_line, @1.first_column };
-  PROC_ATTRIB_PTR pproc = NULL;
+  PROC_ATTRIB_PTR pproc_attr = NULL;
   assert( $2 );
   assert( $3 );
   assert( $5 );
-  pproc = decl_proc( $3, $2, $5, pos );
-  $$ = pproc;
+  pproc_attr = decl_proc( $3, $2, $5, pos );
+  $$ = pproc_attr;
  }
 | proc_decl_begin obj_type TK_IDENT TK_LPAR TK_RPAR TK_LBRA {
   SRC_POS_C pos = { @1.first_line, @1.first_column };
-  PROC_ATTRIB_PTR pproc = NULL;
+  PROC_ATTRIB_PTR pproc_attr = NULL;
   assert( $2 );
   assert( $3 );
-  pproc = decl_proc( $3, $2, NULL, pos );
-  $$ = pproc;
+  pproc_attr = decl_proc( $3, $2, NULL, pos );
+  $$ = pproc_attr;
  }
 | proc_decl_begin TK_IDENT TK_LPAR proc_args TK_RPAR TK_LBRA {
   SRC_POS_C pos = { @1.first_line, @1.first_column };
-  PROC_ATTRIB_PTR pproc = NULL;
+  PROC_ATTRIB_PTR pproc_attr = NULL;
   assert( $2 );
   assert( $4 );
-  pproc = decl_proc( $2, NULL, $4, pos );
-  $$ = pproc;
+  pproc_attr = decl_proc( $2, NULL, $4, pos );
+  $$ = pproc_attr;
  }
 | proc_decl_begin TK_IDENT TK_LPAR TK_RPAR TK_LBRA {
   SRC_POS_C pos = { @1.first_line, @1.first_column };
-  PROC_ATTRIB_PTR pproc = NULL;
+  PROC_ATTRIB_PTR pproc_attr = NULL;
   assert( $2 );
-  pproc = decl_proc( $2, NULL, NULL, pos );
-  $$ = pproc;
+  pproc_attr = decl_proc( $2, NULL, NULL, pos );
+  $$ = pproc_attr;
  };
 proc_decl_begin : TK_KEYWORD_PROC {
   SRC_POS_C pos = { @1.first_line, @1.first_column };
