@@ -146,3 +146,279 @@ char *show_var_decl ( char *sbuf, VAR_ATTRIB_PTR pvar_attr ) {
   
   return ps;
 }
+
+static void print_typecode ( FILE *pfp_out, TYPE_CODE ty_code ) {
+  assert( pfp_out );
+  switch( ty_code ) {
+  case TY_INT:
+    fprintf( pfp_out, "TY_INT" );
+    break;
+  case TY_CHAR:
+    fprintf( pfp_out, "TY_CHAR" );
+    break;
+  case TY_STRING:
+    fprintf( pfp_out, "TY_STRING" );
+    break;
+  case TY_LIST:
+    fprintf( pfp_out, "TY_LIST" );
+    break;
+  case TY_POLY:
+    fprintf( pfp_out, "TY_POLY" );
+    break;
+  case TY_GEN:
+    fprintf( pfp_out, "TY_GEN" );
+    break;
+  case TY_OTHERS:
+    fprintf( pfp_out, "TY_OTHERS" );
+    break;
+  case END_OF_TYPE_CODE:
+    fprintf( pfp_out, "END_OF_TYPE_CODE" );
+    break;
+  default:
+    fprintf( pfp_out, "UNKNOWN_TYPE_CODE" );
+  }
+}
+
+static void print_expr_mnemonic ( FILE *pfp_out, MNEMONIC_CODE mnemonic ) {
+  switch( mnemonic ) {
+  case MNC_RET:
+    fprintf( pfp_out, "MNC_RET" );
+    break;
+  case MNC_CALL:
+    fprintf( pfp_out, "MNC_CALL" );
+    break;
+  case MNC_ASGN:
+    fprintf( pfp_out, "MNC_ASGN" );
+    break;
+  case MNC_LVALUE:
+    fprintf( pfp_out, "MNC_LVALUE" );
+    break;
+  case MNC_RVALUE:
+    fprintf( pfp_out, "MNC_RVALUE" );
+    break;
+  case MNC_NEG:
+    fprintf( pfp_out, "MNC_NEG" );
+    break;
+  case MNC_PREDECR:
+    fprintf( pfp_out, "MNC_PREDECR" );
+    break;
+  case MNC_PSTDECR:
+    fprintf( pfp_out, "MNC_PSTDECR" );
+    break;
+  case MNC_PREINCR:
+    fprintf( pfp_out, "MNC_PREINCR" );
+    break;
+  case MNC_PSTINCR:
+    fprintf( pfp_out, "MNC_PSTINCR" );
+    break;
+  case MNC_MUL:
+    fprintf( pfp_out, "MNC_MUL" );
+    break;
+  case MNC_ADD:
+    fprintf( pfp_out, "MNC_ADD" );
+    break;
+  case MNC_SUB:
+    fprintf( pfp_out, "MNC_SUB" );
+    break;
+  case MNC_DIV:
+    fprintf( pfp_out, "MNC_DIV" );
+    break;
+  case MNC_LIST:
+    fprintf( pfp_out, "MNC_LIST" );
+    break;
+  case MNC_CONST:
+    fprintf( pfp_out, "MNC_CONST" );
+    break;
+  case END_OF_MNEMONIC_CODE:
+    fprintf( pfp_out, "END_OF_MNEMONIC_CODE" );
+    break;
+  default:
+    fprintf( pfp_out, "UNKNOWN_MNEMONIC_CODE" );
+  }
+}
+
+#define EMIT_OPENING_LPAR(pfp_out)		\
+  fprintf( (pfp_out), "(" )
+#define EMIT_CLOSING_RPAR(pfp_out)		\
+  fprintf( (pfp_out), ")" )
+#define EMIT_DELIMITER_COMMA(pfp_out)		\
+  fprintf( (pfp_out), ", " )
+#define EMIT_TYPESPECIFIER_COLON(pfp_out)	\
+  fprintf( (pfp_out), ":" )
+#define EMIT_NO_OPERAND_EXPR(pfp_out)		\
+  fprintf( (pfp_out), "NO_OPERAND" )
+static void aic_const_expr ( FILE *pfp_out, EXPR_CONS_PTR pexpr ) {
+  assert( pfp_out );
+  assert( pexpr );
+  assert( pexpr->mnemonic == MNC_CONST );
+  print_expr_mnemonic( pfp_out, MNC_CONST );
+  if( pexpr->ptype ) {
+    switch( (pexpr->ptype)->type.ty ) {
+    case TY_INT:
+      
+      fprintf( pfp_out, "%d", pexpr->kids.body.literal.integer.n );
+      break;
+    case TY_CHAR:
+      fprintf( pfp_out, "%d", pexpr->kids.body.literal.character.c );
+      break;
+    case TY_STRING:
+      fprintf( pfp_out, "%s", pexpr->kids.body.literal.string.s );
+      break;
+    case TY_LIST:
+      /* fall thru. */
+    case TY_POLY:
+      /* fall thru. */
+    case TY_GEN:
+      /* fall thru. */
+    case TY_OTHERS:
+      /* fall thru. */
+    case END_OF_TYPE_CODE:
+      /* fall thru. */
+    default:
+      print_typecode( pfp_out, (pexpr->ptype)->type.ty );
+    }
+  }
+}
+
+static void emit_aic_expr ( FILE *pfp_out, EXPR_CONS_PTR pexpr );
+static void aic_unary_expr ( FILE *pfp_out, EXPR_CONS_PTR pexpr ) {
+  assert( pfp_out );
+  assert( pexpr );
+  switch( pexpr->mnemonic ) {
+  case MNC_RET:
+    print_expr_mnemonic( pfp_out, MNC_RET );
+    break;
+  case MNC_LVALUE:
+    print_expr_mnemonic( pfp_out, MNC_LVALUE );
+    break;
+  case MNC_RVALUE:
+    print_expr_mnemonic( pfp_out, MNC_RVALUE );
+    break;
+  case MNC_NEG:
+    print_expr_mnemonic( pfp_out, MNC_NEG );
+    break;
+  case MNC_PREDECR:
+    print_expr_mnemonic( pfp_out, MNC_PREDECR );
+    break;
+  case MNC_PSTDECR:
+    print_expr_mnemonic( pfp_out, MNC_PSTDECR );
+    break;
+  case MNC_PREINCR:
+    print_expr_mnemonic( pfp_out, MNC_PREINCR );
+    break;
+  case MNC_PSTINCR:
+    print_expr_mnemonic( pfp_out, MNC_PSTINCR );
+    break;
+  case MNC_CONST:
+    break;
+  case END_OF_MNEMONIC_CODE:
+    /* fall thru. */
+  default:
+    assert( FALSE );
+  }
+  EMIT_DELIMITER_COMMA( pfp_out );
+  if( pexpr->kids.pleft )
+    emit_aic_expr( pfp_out, pexpr->kids.pleft );
+  else
+    EMIT_NO_OPERAND_EXPR( pfp_out );
+  if( pexpr->kids.pright )
+    emit_aic_expr( pfp_out, pexpr->kids.pright );
+  else
+    EMIT_NO_OPERAND_EXPR( pfp_out );
+  EMIT_TYPESPECIFIER_COLON( pfp_out );
+  /* and emitting type-descriptions for it. */
+  EMIT_CLOSING_RPAR( pfp_out );
+}
+static void emit_aic_expr ( FILE *pfp_out, EXPR_CONS_PTR pexpr ) {
+  assert( pfp_out );
+  assert( pexpr );
+  /* (mnc_return, expr_return):retexpr_type
+   *  for MNC_RET
+   * (mnc_const, expr_imm_value):immval_type
+   *  ,for MNC_CONST.
+   * (mnc_unary_expr, expr_operand):expr_type
+   *  ,for MNC_NEG, MNC_PREDECR, MNC_PSTDECR, MNC_PREINCR, MNC_PSTINCR.
+   * (mnc_binary_expr, expr_operand_1, expr_operand_2):expr_type
+   *  ,for MNC_ASGN, MNC_MUL, MNC_ADD, MNC_SUB, MNC_DIV, 
+   */
+  EMIT_OPENING_LPAR( pfp_out );
+  switch( pexpr->mnemonic ) {
+  case MNC_RET:
+    aic_unary_expr( pfp_out, pexpr );
+    break;
+  case MNC_CALL:
+    break;
+  case MNC_ASGN:
+    break;
+  case MNC_LVALUE:
+    aic_unary_expr( pfp_out, pexpr );
+    break;
+  case MNC_RVALUE:
+    aic_unary_expr( pfp_out, pexpr );
+    break;
+  case MNC_NEG:
+    aic_unary_expr( pfp_out, pexpr );
+    break;
+  case MNC_PREDECR:
+    aic_unary_expr( pfp_out, pexpr );
+    break;
+  case MNC_PSTDECR:
+    aic_unary_expr( pfp_out, pexpr );
+    break;
+  case MNC_PREINCR:
+    aic_unary_expr( pfp_out, pexpr );
+    break;
+  case MNC_PSTINCR:
+    aic_unary_expr( pfp_out, pexpr );
+    break;
+  case MNC_MUL:
+    break;
+  case MNC_ADD:
+    break;
+  case MNC_SUB:
+    break;
+  case MNC_DIV:
+    break;
+  case MNC_LIST:
+    break;
+  case MNC_CONST:
+    aic_unary_expr( pfp_out, pexpr );
+    break;
+  case END_OF_MNEMONIC_CODE:
+    /* fall thru. */
+  default:
+    assert( FALSE );
+  }
+}
+
+#define EMIT_ILLFORMED_STMT(pfp_out, auxmsg) {		\
+  fprintf( (pfp_out), "NOT_ILLFORMED_STMT" );		\
+  if( auxmsg )						\
+    fprintf( (pfp_out), "_%s", auxmsg );		\
+  }
+void emit_aic ( FILE *pfp_out ) {
+  STATEMENT_PTR pstmt = NULL;
+  assert( pfp_out );
+  
+  pstmt = statements.phead;
+  while( pstmt ) {
+    switch( pstmt->sort ) {
+    case STMT_DECL_VAR:
+      break;
+    case STMT_EXPR:
+      if( pstmt->u.pexpr ) {
+	emit_aic_expr( pfp_out, pstmt->u.pexpr );
+      } else
+	EMIT_ILLFORMED_STMT( pfp_out, "STMT_EXPR with no expression instance" );
+      break;
+    case STMT_RETURN:
+      break;
+    case END_OF_STMT_SORT:
+      /* fall thru. */
+    default:  
+      assert( FALSE );
+    }
+    assert( !pstmt->psucc ? (pstmt == statements.plast) : TRUE );
+    pstmt = pstmt->psucc;
+  }
+}
