@@ -15,6 +15,7 @@
 
 /* from misc.c */
 extern char *show_var_decl ( char *sbuf, VAR_ATTRIB_PTR pvar_attr );
+extern void emit_aic ( FILE *pfp_out );
 
 /* from err.c */
 #if 0 // *****
