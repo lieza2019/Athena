@@ -10,6 +10,9 @@ typedef enum type_code {
 } TYPE_CODE;
 extern char *ath_type_name[];
 
+#define PROC_DEFAULT_TYPE TY_INT
+#define EXPR_DEFAULT_TYPE TY_INT
+
 #define NUM_TYCONS_PER_ALLOC 256
 typedef struct type_cons {
   ALLOC_NODE_LINKS alloc;

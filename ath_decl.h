@@ -35,6 +35,8 @@ typedef struct proc_attrib {
 #endif
 } PROC_ATTRIB, *PROC_ATTRIB_PTR;
 
+#define PROC_ARGS_VARDECLS
+
 #define NUM_TYELEMS_PER_ALLOC 256
 typedef struct type_env_elem {
   ALLOC_NODE_LINKS alloc;

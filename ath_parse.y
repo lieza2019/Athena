@@ -228,17 +228,26 @@ proc_args : proc_args TK_COMMA proc_arg {
     err_print( pos, "procedure arguments are not allowed to have any initialization.\n" );
 #endif
   $3->opts.proc_args.parg_next = NULL;
+#if 0 // *****
   if( $1->opts.proc_args.parg_head )
     $3->opts.proc_args.parg_head = $1->opts.proc_args.parg_head;
   else
     $3->opts.proc_args.parg_head = $1;
+#else
+  assert( $1->opts.proc_args.parg_head );
+  $3->opts.proc_args.parg_head = $1->opts.proc_args.parg_head;
+#endif
   $1->opts.proc_args.parg_next = $3;
   $$ = $3;
  }
 | proc_arg {
   SRC_POS_C pos = { @1.first_line, @1.first_column };
   assert( $1 );
+#if 0 // *****
   $1->opts.proc_args.parg_head = NULL;
+#else
+  $1->opts.proc_args.parg_head = $1;
+#endif
   $1->opts.proc_args.parg_next = NULL;
   $$ = $1;
  };

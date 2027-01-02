@@ -508,11 +508,13 @@ static void aic_lvalue_expr ( FILE *pfp_out, EXPR_CONS_PTR pexpr ) {
   if( auxmsg )						\
     fprintf( (pfp_out), "_%s", auxmsg );		\
   }
-void emit_aic ( FILE *pfp_out ) {
+
+static void emit_aic_stmt ( FILE *pfp_out, STATEMENTS_PTR pstmts ) {
   STATEMENT_PTR pstmt = NULL;
   assert( pfp_out );
-  
-  pstmt = statements.phead;
+  assert( pstmts );
+
+  pstmt = pstmts->phead;
   while( pstmt ) {
     switch( pstmt->sort ) {
     case STMT_DECL_VAR:
@@ -530,7 +532,89 @@ void emit_aic ( FILE *pfp_out ) {
     default:
       fprintf( pfp_out, "UNIDENTIFIED_STMT" );
     }
-    assert( !pstmt->psucc ? (pstmt == statements.plast) : TRUE );
+    assert( !pstmt->psucc ? (pstmt == pstmts->plast) : TRUE );
     pstmt = pstmt->psucc;
+  }
+}
+
+/* (DECL_VAR, var_name):var_type
+ */
+static void emit_aic_decl_var ( FILE *pfp_out, VAR_ATTRIB_PTR pvar_attr ) {
+  assert( pfp_out );
+  assert( pvar_attr );
+  
+  EMIT_OPENING_LPAR( pfp_out );
+  fprintf( pfp_out, "DECL_VAR" );
+  EMIT_DELIMITER_COMMA( pfp_out );
+  if( pvar_attr->ident )
+    fprintf( pfp_out, "%s", pvar_attr->ident );
+  else
+    fprintf( pfp_out, "NO_NAME" );
+  EMIT_CLOSING_RPAR( pfp_out );
+  EMIT_TYPESPECIFIER_COLON( pfp_out );
+  emit_type_attr( pfp_out, pvar_attr->ptype );
+}
+
+static void emit_aic_decl ( FILE *pfp_out, DECLARATION_PTR pdecl ) {
+  assert( pfp_out );
+  assert( pdecl );
+  assert( pdecl->ident );
+  
+  switch( pdecl->kind ) {
+  case DECL_PROC:
+    /* (PROC proc_name, (arg_1, ..., arg_n), proc_body):proc_type
+     * ,where arg_j := (DECL_VAR, var_name):var_type, s.t. 1 <= j <= n;
+     *        proc_body := 
+     */
+    EMIT_OPENING_LPAR( pfp_out );
+    fprintf( pfp_out, "PROC " );
+    if( pdecl->u.procedure.pproc ) {
+      PROC_ATTRIB_PTR pproc_attr = pdecl->u.procedure.pproc;
+      STATEMENTS proc_stmts = { pproc_attr->stmts.phead, pproc_attr->stmts.plast };
+      if( pproc_attr->ident ) {
+	assert( strcmp( pdecl->ident, pproc_attr->ident ) == 0 );
+	fprintf( pfp_out, "%s", pproc_attr->ident );
+      } else
+	;
+      EMIT_DELIMITER_COMMA( pfp_out );
+      if( pproc_attr->pargs ) {
+	VAR_ATTRIB_PTR parg = pproc_attr->pargs;
+	while( parg ) {
+	  emit_aic_decl_var( pfp_out, parg );
+	  parg = parg->opts.proc_args.parg_next;
+	}
+	EMIT_DELIMITER_COMMA( pfp_out );
+      }
+      emit_aic_stmt( pfp_out, &proc_stmts );
+      EMIT_CLOSING_RPAR( pfp_out );
+      EMIT_TYPESPECIFIER_COLON( pfp_out );
+      emit_type_attr( pfp_out, pproc_attr->ptype );
+    } else
+      ;
+    break;
+  case DECL_VAR:
+    /* (DECL_VAR, var_name):var_type
+     */
+    if( pdecl->u.variable.pvar ) {
+      emit_aic_decl_var( pfp_out, pdecl->u.variable.pvar );
+    } else
+      ;
+    break;
+  case END_OF_DECL_KIND:
+    fprintf( pfp_out, "END_OF_DECL_KIND" );
+    break;
+  default:
+    fprintf( pfp_out, "UNIDENTIFIED_DECL" );
+    break;
+  }
+}
+
+void emit_aic ( FILE *pfp_out ) {
+  DECLARATION_PTR pdecl = NULL;
+  pdecl = declarations.phead;
+  while( pdecl ) {
+    emit_aic_decl( pfp_out, pdecl );
+    assert( (! pdecl->pnext) ? (pdecl == declarations.plast) : TRUE );
+    pdecl = pdecl->pnext;
   }
 }

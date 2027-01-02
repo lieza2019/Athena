@@ -421,15 +421,14 @@ EXPR_CONS_PTR value_list_elem ( TYPE_CODE elem_ty, void *pelem_val, EXPR_CONS_PT
 PROC_ATTRIB_PTR decl_proc ( char *proc_name, TYPE_CONS_PTR pproc_ty, VAR_ATTRIB_PTR pargs, SRC_POS_C pos ) {
   PROC_ATTRIB_PTR pproc_attr = NULL;
   assert( proc_name );
+  
   pproc_attr = alloc_proc_attr( pos );
   if( pproc_attr ) {
-    STATEMENT_PTR phead = NULL;
-    STATEMENT_PTR plast = NULL;
-    VAR_ATTRIB_PTR pa = NULL;
     pproc_attr->pos = pos;
     pproc_attr->ident = proc_name;
     pproc_attr->ptype = pproc_ty;
     if( ! pproc_attr->ptype ) {
+#if 1 // *****
       TYPE_CONS_PTR pty_int = NULL;
       pty_int = alloc_type_cons( pos );
       if( pty_int ) {
@@ -437,27 +436,51 @@ PROC_ATTRIB_PTR decl_proc ( char *proc_name, TYPE_CONS_PTR pproc_ty, VAR_ATTRIB_
 	pproc_attr->ptype = pty_int;
       } else
 	ath_abort( pos, ABORT_MEMLACK );
+#else
+      TYPE_CONS_PTR pty_default = NULL;
+      pty_default = alloc_type_cons( pos );
+      if( pty_default ) {
+	pty_default->type.ty = PROC_DEFAULT_TYPE;
+	pproc_attr->ptype = pty_default;
+      } else
+	ath_abort( pos, ABORT_MEMLACK );
+#endif
     }
+#if 0 // *****
     pproc_attr->pargs = pargs;
-    pa = pproc_attr->pargs;
-    while( pa ) {
-      STATEMENT_PTR pa_decl = NULL;
-      pa_decl = vardecl2_stmt( pa, pa->pos );
-      assert( pa_decl );
-      pa_decl->psucc = NULL;
-      if( phead ) {
-	assert( plast );
-	assert( ! plast->psucc );
-	plast->psucc = pa_decl;
-      } else {
-	assert( !plast );
-	phead = pa_decl;
+#else
+    if( pargs ) {
+      assert( pargs->opts.proc_args.parg_head );
+      pproc_attr->pargs = pargs->opts.proc_args.parg_head;
+    } else
+      pproc_attr->pargs = NULL;
+#endif
+#ifdef PROC_ARGS_VARDECLS
+    assert( pproc_attr );
+    {
+      STATEMENT_PTR phead = NULL;
+      STATEMENT_PTR plast = NULL;
+      VAR_ATTRIB_PTR pa = pproc_attr->pargs;
+      while( pa ) {
+	STATEMENT_PTR pa_decl = NULL;
+	pa_decl = vardecl2_stmt( pa, pa->pos );
+	assert( pa_decl );
+	pa_decl->psucc = NULL;
+	if( phead ) {
+	  assert( plast );
+	  assert( ! plast->psucc );
+	  plast->psucc = pa_decl;
+	} else {
+	  assert( !plast );
+	  phead = pa_decl;
+	}
+	plast = pa_decl;
+	pa = pa->opts.proc_args.parg_next;
       }
-      plast = pa_decl;
-      pa = pa->opts.proc_args.parg_next;
+      statements.phead = phead;
+      statements.plast = plast;
     }
-    statements.phead = phead;
-    statements.plast = plast;
+#endif
   } else
     ath_abort( pos, ABORT_MEMLACK );
   return pproc_attr;
